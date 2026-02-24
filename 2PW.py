@@ -1,5 +1,6 @@
 import sys;
 import numpy as np;
+from enum import Enum
 
 num_files_lines = 15
 board_rows = 11
@@ -7,6 +8,17 @@ board_columns = 11
 
 empty = "."
 transporter = "*"
+
+white_knight = "N"
+black_knight = "n"
+
+white = "W"
+black = "B"
+
+
+class Player(Enum):
+    WHITE = 1
+    BLACK = 2
 
 """
 Takes a board string and saves it in memory as numpy array + move
@@ -110,12 +122,13 @@ def is_capturable(board, y, x):
 """
 TODO: need to add someting for jetpack
 """
-def is_empty_or_is_transporter(board, y, x):
+def is_occupied(board, y, x):
     
+    # print(f"Is occupied {y}, {x}")
     if board[y][x] == empty or board[y][x] == transporter:
-        return True
+        return False
     
-    return False
+    return True
 
 
 """
@@ -138,7 +151,7 @@ def refill_empty_space(board, y, x):
 def move_white_pawn(board, y, x):
     
     b = board.board
-    print("Checking white pawns")
+    # print("Checking white pawns")
     new_boards = []
 
     # TODO: is paralyzed - it might be good to check this before getting into this function since it
@@ -147,16 +160,16 @@ def move_white_pawn(board, y, x):
 
     ## can move two spaces from starting position
     if y == 1:
-        if is_empty_or_is_transporter(b, y+2, x) == True:
-            print(f"Pawn can move to 3, {x}")
+        if is_occupied(b, y+2, x) == False:
+            # print(f"Pawn can move to 3, {x}")
             new_board = Board(str(board))
             new_board.board[y+2][x]= "P"
             refill_empty_space(new_board, y, x)
             new_boards.append(new_board)
     
     if in_bounds(y+1, x):
-        if is_empty_or_is_transporter(b, y+1, x):
-            print(f"Pawn can move to {y+1}, {x}")
+        if is_occupied(b, y+1, x) == False:
+            # print(f"Pawn can move to {y+1}, {x}")
             new_board = Board(str(board))
             new_board.board[y+1][x] = "P"
             refill_empty_space(new_board, y, x)
@@ -178,18 +191,74 @@ def move_white_pawn(board, y, x):
     ## TODO: check if it can become a time machine
 
     return new_boards
+
+
+"""
+Calculates the knights possible moves
+"""
+def move_knight(board, y, x, player):
+
+    possible_moves = [(y+2, x+1), (y+2, x-1), (y-2, x+1), (y-2, x-1), 
+                      (y+1, x+2), (y+1, x-2), (y-1, x+2), (y-1, x-2)]
     
+    new_boards = []
+    moves_in_bounds = []
+
+    for possible_move in possible_moves:
+        if in_bounds(possible_move[0], possible_move[1]) == True:
+            moves_in_bounds.append((possible_move[0], possible_move[1]))
+    
+    for move_in_bounds in moves_in_bounds:
+        new_y = move_in_bounds[0]
+        new_x = move_in_bounds[1]
+        
+        if is_occupied(board.board, new_y, new_x) == False:
+            print(f"Knight can move to {new_y}, {new_x}")
+            new_boards.append(new_board_creation(board, y, x, new_y, new_x, player))
+        
+        ## TODO: add capture mechanism
+        else:
+            # can capture?
+            pass
+
+    
+    return new_boards
+    
+    
+    
+def new_board_creation(old_board, old_y, old_x, new_y, new_x, piece):
+
+    new_board = Board(str(old_board))
+    new_board.board[new_y][new_x] = piece
+    refill_empty_space(new_board, old_y, old_x)
+    return new_board
+
 
 def generate_boards(board):
 
     new_boards = []
 
-    for i, row in enumerate(board.board):
-        for j, square in enumerate(row):
-            if square == "P":
-                ## TODO is paralyzed?
-                new_boards.extend(move_white_pawn(board, i, j))
-        
+    if board.player_move == white:
+        for i, row in enumerate(board.board):
+            for j, square in enumerate(row):
+                
+                if square == "P":
+                    ## TODO is paralyzed?
+                    new_boards.extend(move_white_pawn(board, i, j))
+                
+                if square == white_knight:
+                    new_boards.extend(move_knight(board, i, j, square))
+    
+    if board.player_move == black:
+        for i, row in enumerate(board.board):
+            for j, square in enumerate(row):
+
+                # add black pawn
+
+                if square == black_knight:
+                    new_boards.extend(move_knight(board, i, j, square))
+
+
     for board in new_boards:
         print(str(board))
 
