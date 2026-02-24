@@ -12,8 +12,18 @@ transporter = "*"
 white_knight = "N"
 black_knight = "n"
 
+white_pawn = "P"
+black_pawn = "p"
+
 white = "W"
 black = "B"
+
+# TODO: add the rest of the capturable pieces
+capturable_white = {white_knight, white_pawn}
+capturable_black = {black_knight, black_pawn}
+
+white_pieces = {white_knight, white_pawn}
+black_pieces = {black_knight, black_pawn}
 
 
 class Player(Enum):
@@ -47,8 +57,8 @@ def parse_board_string(board_string: str):
     ## pop off the player who moves next
     player_to_move = lines.pop(0)
     
-    if player_to_move != "W" and player_to_move != "w":
-        raise ValueError("First line must be W or w")
+    if player_to_move != "W" and player_to_move != "B":
+        raise ValueError("First line must be W or B")
 
     # put board into array
     for i, line in enumerate(lines):
@@ -109,15 +119,27 @@ def in_bounds(y, x):
     
     return False
 
+"""
+Determines if the piece at the specified location can be captured
+"""
+def can_capture(board, y, x, piece):
 
+    occupied_piece = board[y][x]
 
-def is_capturable(board, y, x):
-    
-    # gorilla is not capturable
-    
-    
-    # for now
+    if piece in white_pieces:
+        if occupied_piece in capturable_black:
+            print(f"{piece} can capture {occupied_piece} at {y},{x}")
+            return True
+
+    elif piece in black_pieces:
+        if occupied_piece in capturable_white:
+            print(f"{piece} can capture {occupied_piece} at {y},{x}")
+            return True
+    else:
+        print("Error")
+
     return False
+
     
 """
 TODO: need to add someting for jetpack
@@ -148,7 +170,7 @@ def refill_empty_space(board, y, x):
         board.board[y][x] = empty
 
 
-def move_white_pawn(board, y, x):
+def move_white_pawn(board, y, x, piece):
     
     b = board.board
     # print("Checking white pawns")
@@ -180,13 +202,15 @@ def move_white_pawn(board, y, x):
 
     # check if it can capture something to the right
     if in_bounds(y+1, x+1):
-        if is_capturable(b, y+1, x+1) == True:
-            print(f"Pawn is capturing {b[y+1][x+1]}")
+        if can_capture(b, y+1, x+1, piece) == True:
+            pass
+            # print(f"Pawn is capturing {b[y+1][x+1]}")
     
     # check if it can capture something to the right
     if in_bounds(y+1, x-1):
-        if is_capturable(b, y+1, x-1) == True:
-            print(f"Pawn is capturing {b[y+1][x-1]}")
+        if can_capture(b, y+1, x-1, piece) == True:
+            # print(f"Pawn is capturing {b[y+1][x-1]}")
+            pass
 
     ## TODO: check if it can become a time machine
 
@@ -196,7 +220,7 @@ def move_white_pawn(board, y, x):
 """
 Calculates the knights possible moves
 """
-def move_knight(board, y, x, player):
+def move_knight(board, y, x, piece):
 
     possible_moves = [(y+2, x+1), (y+2, x-1), (y-2, x+1), (y-2, x-1), 
                       (y+1, x+2), (y+1, x-2), (y-1, x+2), (y-1, x-2)]
@@ -212,16 +236,15 @@ def move_knight(board, y, x, player):
         new_y = move_in_bounds[0]
         new_x = move_in_bounds[1]
         
+        ## check if the spot is unoccupied
         if is_occupied(board.board, new_y, new_x) == False:
             print(f"Knight can move to {new_y}, {new_x}")
-            new_boards.append(new_board_creation(board, y, x, new_y, new_x, player))
+            new_boards.append(new_board_creation(board, y, x, new_y, new_x, piece))
         
-        ## TODO: add capture mechanism
-        else:
-            # can capture?
-            pass
+        ## otherwise see if something capturable resides there
+        elif can_capture(board.board, new_y, new_x, piece) == True:
+            new_boards.append(new_board_creation(board, y, x, new_y, new_x, piece))
 
-    
     return new_boards
     
     
@@ -234,6 +257,22 @@ def new_board_creation(old_board, old_y, old_x, new_y, new_x, piece):
     return new_board
 
 
+"""
+TODO: is in 8 square
+"""
+
+"""
+TODO: get 8 square co-ordinates 
+"""
+
+"""
+Temporarily return False
+TODO: This needs to be checked agianst enemy bee keeper
+"""
+def is_paralyzed():
+    return False
+
+
 def generate_boards(board):
 
     new_boards = []
@@ -242,9 +281,12 @@ def generate_boards(board):
         for i, row in enumerate(board.board):
             for j, square in enumerate(row):
                 
+                if square is white and is_paralyzed() == True:
+                    continue
+
                 if square == "P":
                     ## TODO is paralyzed?
-                    new_boards.extend(move_white_pawn(board, i, j))
+                    new_boards.extend(move_white_pawn(board, i, j, square))
                 
                 if square == white_knight:
                     new_boards.extend(move_knight(board, i, j, square))
