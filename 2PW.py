@@ -7,28 +7,78 @@ board_rows = 11
 board_columns = 11
 
 empty = "."
+jet_pack = "#"
 transporter = "*"
 
-white_knight = "N"
-black_knight = "n"
+white_serpent = "S"
+black_serpent = "s"
+
+white_old_woman = "O"
+black_old_woman = "o"
+
+white_grand_empress = "E"
+black_grand_empress = "e"
+
+white_prince_joey = "J"
+black_prince_joey = "j"
+
+white_catapult = "C"
+black_catapult = "c"
+
+white_gorilla = "G"
+black_gorilla = "g"
+
+white_golf_cart = "X"
+black_golf_cart = "x"
+
+white_time_machine = "H"
+black_time_machine = "h"
+
+white_beekeeper = "Z"
+black_beekeeper = "z"
+
+white_king = "K"
+black_king = "k"
+
+white_king_with_jet = "W"
+black_king_with_jet = "w"
 
 white_pawn = "P"
 black_pawn = "p"
 
+white_bishop = "B"
+black_bishop = "b"
+
+white_knight = "N"
+black_knight = "n"
+
+white_rook = "R"
+black_rook = "r"
+
 white = "W"
 black = "B"
 
-# TODO: add the rest of the capturable pieces
-capturable_white = {white_knight, white_pawn}
-capturable_black = {black_knight, black_pawn}
+# I believe everything can be captured with the exception of the gorilla
+capturable_white = {white_serpent, white_old_woman, white_grand_empress, white_prince_joey, 
+                white_catapult, white_golf_cart, white_time_machine,
+                white_beekeeper, white_king, white_king_with_jet, white_pawn,
+                white_bishop, white_knight, white_rook}
 
-white_pieces = {white_knight, white_pawn}
-black_pieces = {black_knight, black_pawn}
+capturable_black = {black_serpent, black_old_woman, black_grand_empress, black_prince_joey, 
+                black_catapult, black_golf_cart, black_time_machine,
+                black_beekeeper, black_king, black_king_with_jet, black_pawn,
+                black_bishop, black_knight, black_rook}
 
+white_pieces = {white_serpent, white_old_woman, white_grand_empress, white_prince_joey, 
+                white_catapult, white_gorilla, white_golf_cart, white_time_machine,
+                white_beekeeper, white_king, white_king_with_jet, white_pawn,
+                white_bishop, white_knight, white_rook}
 
-class Player(Enum):
-    WHITE = 1
-    BLACK = 2
+black_pieces = {black_serpent, black_old_woman, black_grand_empress, black_prince_joey, 
+                black_catapult, black_gorilla, black_golf_cart, black_time_machine,
+                black_beekeeper, black_king, black_king_with_jet, black_pawn,
+                black_bishop, black_knight, black_rook}
+
 
 """
 Takes a board string and saves it in memory as numpy array + move
@@ -170,49 +220,68 @@ def refill_empty_space(board, y, x):
         board.board[y][x] = empty
 
 
-def move_white_pawn(board, y, x, piece):
+def move_pawn(board, y, x, piece):
     
     b = board.board
     # print("Checking white pawns")
     new_boards = []
 
-    # TODO: is paralyzed - it might be good to check this before getting into this function since it
-    # will likely have to be done for all pieces
+    if piece == white_pawn:
 
+        ## can move two spaces from starting position
+        if y == 1:
+            if is_occupied(b, y+1, x) == False and is_occupied(b, y+2, x) == False:
+                new_boards.append(new_board_creation(board, y, x, y+2, x, piece))
+        
+        if in_bounds(y+1, x):
+            if is_occupied(b, y+1, x) == False:
+                new_boards.append(new_board_creation(board, y, x, y+1, x, piece))
 
-    ## can move two spaces from starting position
-    if y == 1:
-        if is_occupied(b, y+2, x) == False:
-            # print(f"Pawn can move to 3, {x}")
-            new_board = Board(str(board))
-            new_board.board[y+2][x]= "P"
-            refill_empty_space(new_board, y, x)
-            new_boards.append(new_board)
-    
-    if in_bounds(y+1, x):
-        if is_occupied(b, y+1, x) == False:
-            # print(f"Pawn can move to {y+1}, {x}")
-            new_board = Board(str(board))
-            new_board.board[y+1][x] = "P"
-            refill_empty_space(new_board, y, x)
-            new_boards.append(new_board)
+        # check if it can capture something to the right
+        if in_bounds(y+1, x+1):
+            if can_capture(b, y+1, x+1, piece) == True:
+                new_boards.append(new_board_creation(board, y, x, y+1, x+1, piece))
+                # print(f"Pawn is capturing {b[y+1][x+1]}")
+        
+        # check if it can capture something to the left
+        if in_bounds(y+1, x-1):
+            if can_capture(b, y+1, x-1, piece) == True:
+                new_boards.append(new_board_creation(board, y, x, y+1, x-1, piece))
+                # print(f"Pawn is capturing {b[y+1][x-1]}")
 
-            # add check for teleporter pad and jet pack
-            
+    elif piece == black_pawn:
 
-    # check if it can capture something to the right
-    if in_bounds(y+1, x+1):
-        if can_capture(b, y+1, x+1, piece) == True:
-            pass
-            # print(f"Pawn is capturing {b[y+1][x+1]}")
-    
-    # check if it can capture something to the right
-    if in_bounds(y+1, x-1):
-        if can_capture(b, y+1, x-1, piece) == True:
-            # print(f"Pawn is capturing {b[y+1][x-1]}")
-            pass
+        ## can move two spaces from starting position
+        if y == 9:
+            if is_occupied(b, y-2, x) == False and is_occupied(b, y-2, x) == False:
+                new_boards.append(new_board_creation(board, y, x, y-2, x, piece))
+
+        if in_bounds(y-1, x):
+            if is_occupied(b, y-1, x) == False:
+                new_boards.append(new_board_creation(board, y, x, y-1, x, piece))
+
+        # check if it can capture something to the right
+        if in_bounds(y-1, x+1):
+            if can_capture(b, y-1, x+1, piece) == True:
+                new_boards.append(new_board_creation(board, y, x, y-1, x+1, piece))
+
+        # check if it can capture something to the left
+        if in_bounds(y-1, x-1):
+            if can_capture(b, y-1, x-1, piece) == True:
+                new_boards.append(new_board_creation(board, y, x, y-1, x-1, piece))
+
 
     ## TODO: check if it can become a time machine
+    for new_board in new_boards:
+        for i, _piece in enumerate(new_board.board[0]):
+            if new_board.board[0][i] == black_pawn:
+                new_board.board[0][i] = black_time_machine
+                # print("\nConverting black pawn to time machine\n")
+        
+        for i, _piece in enumerate(new_board.board[10]):
+            if new_board.board[10][i] == white_pawn:
+                new_board.board[10][i] = white_time_machine
+                # print("\nConverting white pawn to time machine\n")
 
     return new_boards
 
@@ -251,6 +320,7 @@ def move_knight(board, y, x, piece):
     
 def new_board_creation(old_board, old_y, old_x, new_y, new_x, piece):
 
+    ## TODO: flip player
     new_board = Board(str(old_board))
     new_board.board[new_y][new_x] = piece
     refill_empty_space(new_board, old_y, old_x)
@@ -284,22 +354,27 @@ def generate_boards(board):
                 if square is white and is_paralyzed() == True:
                     continue
 
-                if square == "P":
+                if square == white_pawn:
                     ## TODO is paralyzed?
-                    new_boards.extend(move_white_pawn(board, i, j, square))
+                    new_boards.extend(move_pawn(board, i, j, square))
                 
                 if square == white_knight:
                     new_boards.extend(move_knight(board, i, j, square))
     
+
+    # do I really need two seperate loops
     if board.player_move == black:
         for i, row in enumerate(board.board):
             for j, square in enumerate(row):
 
                 # add black pawn
+                if square == black_pawn:
+                    new_boards.extend(move_pawn(board, i, j, square))
 
                 if square == black_knight:
                     new_boards.extend(move_knight(board, i, j, square))
 
+                
 
     for board in new_boards:
         print(str(board))
@@ -353,3 +428,5 @@ if __name__ == "__main__":
 # also can use #!/pathtopyhton/python3
 
 ## read from standard in so you don't have to use a file
+
+# move into poison area allowed or not? calculate poisoned things as after effect or immediately?
