@@ -5,6 +5,9 @@ num_files_lines = 15
 board_rows = 11
 board_columns = 11
 
+empty = "."
+transporter = "*"
+
 """
 Takes a board string and saves it in memory as numpy array + move
 """
@@ -61,12 +64,14 @@ class Board:
     def __init__(self, input_str):
         
         self.player_move, self.board, self.int_one, self.int_two, self.int_three = parse_board_string(input_str)
-        print(self.player_move)
-        print(self.board)
-        print(self.int_one)
-        print(self.int_two)
-        print(self.int_three)
-        print(create_board_string(self.player_move, self.board, self.int_one, self.int_two, self.int_three))
+        # print(self.player_move)
+        # print(self.board)
+        # print(self.int_one)
+        # print(self.int_two)
+        # print(self.int_three)
+        # print(create_board_string(self.player_move, self.board, self.int_one, self.int_two, self.int_three))
+        
+        
         # self.white_pieces = self.get_pieces()
         # self.black_pieces = self.get_black_pieces()
         # self.white = self.get_white()
@@ -85,6 +90,110 @@ class Board:
     # y
 
 
+def in_bounds(y, x):
+
+    if (x >= 0 and x < 11) and (y >= 0 and y < 11):
+        return True
+    
+    return False
+
+
+
+def is_capturable(board, y, x):
+    
+    # gorilla is not capturable
+    
+    
+    # for now
+    return False
+    
+"""
+TODO: need to add someting for jetpack
+"""
+def is_empty_or_is_transporter(board, y, x):
+    
+    if board[y][x] == empty or board[y][x] == transporter:
+        return True
+    
+    return False
+
+
+"""
+TODO: going to need to add something for jetpack
+"""
+def refill_empty_space(board, y, x):
+
+    if y == 3 and x == 1:
+        board.board[y][x] = transporter
+    elif y == 7 and x == 1:
+        board.board[y][x] = transporter
+    if y == 3 and x == 9:
+        board.board[y][x] = transporter
+    if y == 7 and x == 9:
+        board.board[y][x] = transporter
+    else:
+        board.board[y][x] = empty
+
+
+def move_white_pawn(board, y, x):
+    
+    b = board.board
+    print("Checking white pawns")
+    new_boards = []
+
+    # TODO: is paralyzed - it might be good to check this before getting into this function since it
+    # will likely have to be done for all pieces
+
+
+    ## can move two spaces from starting position
+    if y == 1:
+        if is_empty_or_is_transporter(b, y+2, x) == True:
+            print(f"Pawn can move to 3, {x}")
+            new_board = Board(str(board))
+            new_board.board[y+2][x]= "P"
+            refill_empty_space(new_board, y, x)
+            new_boards.append(new_board)
+    
+    if in_bounds(y+1, x):
+        if is_empty_or_is_transporter(b, y+1, x):
+            print(f"Pawn can move to {y+1}, {x}")
+            new_board = Board(str(board))
+            new_board.board[y+1][x] = "P"
+            refill_empty_space(new_board, y, x)
+            new_boards.append(new_board)
+
+            # add check for teleporter pad and jet pack
+            
+
+    # check if it can capture something to the right
+    if in_bounds(y+1, x+1):
+        if is_capturable(b, y+1, x+1) == True:
+            print(f"Pawn is capturing {b[y+1][x+1]}")
+    
+    # check if it can capture something to the right
+    if in_bounds(y+1, x-1):
+        if is_capturable(b, y+1, x-1) == True:
+            print(f"Pawn is capturing {b[y+1][x-1]}")
+
+    ## TODO: check if it can become a time machine
+
+    return new_boards
+    
+
+def generate_boards(board):
+
+    new_boards = []
+
+    for i, row in enumerate(board.board):
+        for j, square in enumerate(row):
+            if square == "P":
+                ## TODO is paralyzed?
+                new_boards.extend(move_white_pawn(board, i, j))
+        
+    for board in new_boards:
+        print(str(board))
+
+
 def main():
 
     if len( sys.argv )!=2:
@@ -92,30 +201,14 @@ def main():
         # TODO: update this for correct usage
 
     with open( sys.argv[1] ) as fp:
-        b = Board( fp.read() );
+        board = Board( fp.read() );
 
-
+    generate_boards(board)
 
 
 if __name__ == "__main__":
     main()
 
-# class BoardGenerator:
-
-    ## board object
-
-    ## if white cycle through white piecees
-    # for piece in white_pieces:
-
-        # kings moves
-        # if piece == "K":
-            # check 8 square for each valid move, make a new board for each valid move
-            
-
-    ## if black cycle through black pieces
-
-
-    # perform after effects
 
 
 
@@ -123,12 +216,29 @@ if __name__ == "__main__":
 ## the board configuration must be saved
 
 ## 
-# ask prof about this
 # 1. joey can explode and affect starting sequence.. you have to move joey first or you 
-# automatically
+# automatically lose
+# Generate all the boards anyway even though most result in king dying
 
 # 2. if something lands on teleporter, it will teleport at the end of each move until its 
 # manually moved off teleporter space, correct?
 # Otherwise we need to store more information 
 
-# 3. catapult swings over, correct?
+# 3. catapult swings over, correct? yes
+
+# 4. if something rests on a transporter do we just print out the piece, not the transporter as well
+
+# W vs B - capital letter = White - small letter = Black
+
+# from lecture
+# TODO:
+# ./a3 < board.txt
+
+##
+# need executable
+# make bash script
+# bash script can include python3 programName
+
+# also can use #!/pathtopyhton/python3
+
+## read from standard in so you don't have to use a file
