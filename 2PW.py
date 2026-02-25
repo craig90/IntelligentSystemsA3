@@ -219,7 +219,10 @@ def refill_empty_space(board, y, x):
     else:
         board.board[y][x] = empty
 
-
+"""
+Pawns have their own seperate logic because they move and capture in different ways
+Not a lot of code can be shared with other pieces
+"""
 def move_pawn(board, y, x, piece):
     
     b = board.board
@@ -271,7 +274,7 @@ def move_pawn(board, y, x, piece):
                 new_boards.append(new_board_creation(board, y, x, y-1, x-1, piece))
 
 
-    ## TODO: check if it can become a time machine
+    # check if the pawn is at the end of the board is is a time machine
     for new_board in new_boards:
         for i, _piece in enumerate(new_board.board[0]):
             if new_board.board[0][i] == black_pawn:
@@ -315,8 +318,29 @@ def move_knight(board, y, x, piece):
             new_boards.append(new_board_creation(board, y, x, new_y, new_x, piece))
 
     return new_boards
+
+"""
+Moves prince joey and returns list of boards with his possible moves
+"""
+def move_prince_joey(board, y, x, piece):
+
+    new_boards = []
+    possible_moves = get_eight_square(y, x)
+
+    for move in possible_moves:
+        new_y = move[0]
+        new_x = move[1]
     
+        # there is def duplicate logic here from above function
+        if is_occupied(board.board, new_y, new_x) == False:
+            # print(f"Prince Joey can move to {new_y}, {new_x}")
+            new_boards.append(new_board_creation(board, y, x, new_y, new_x, piece))
+        
+        elif can_capture(board.board, new_y, new_x, piece) == True:
+            # print(f"Prince Joey can capture to {new_y}, {new_x}")
+            new_boards.append(new_board_creation(board, y, x, new_y, new_x, piece))
     
+    return new_boards
     
 def new_board_creation(old_board, old_y, old_x, new_y, new_x, piece):
 
@@ -327,13 +351,24 @@ def new_board_creation(old_board, old_y, old_x, new_y, new_x, piece):
     return new_board
 
 
+
 """
 TODO: is in 8 square
 """
 
 """
-TODO: get 8 square co-ordinates 
+Returns the 8 square co-ordinates around specified y,x
 """
+def get_eight_square(y, x):
+
+    eight_square = [(y-1, x), (y-1, x+1), (y, x+1), (y+1, x+1), (y+1, x), (y+1, x-1), (y,x-1), (y-1, x-1)]
+    in_bounds_eight_square = []
+
+    for square in eight_square:
+        if in_bounds(square[0], square[1]) == True:
+            in_bounds_eight_square.append((square[0], square[1]))
+    
+    return in_bounds_eight_square
 
 """
 Temporarily return False
@@ -351,18 +386,23 @@ def generate_boards(board):
         for i, row in enumerate(board.board):
             for j, square in enumerate(row):
                 
-                if square is white and is_paralyzed() == True:
-                    continue
+                # TODO add in paralyzation
+                # if square is white and is_paralyzed() == True:
+                    # continue
 
                 if square == white_pawn:
-                    ## TODO is paralyzed?
                     new_boards.extend(move_pawn(board, i, j, square))
                 
                 if square == white_knight:
                     new_boards.extend(move_knight(board, i, j, square))
-    
 
-    # do I really need two seperate loops
+                if square == white_prince_joey:
+                    new_boards.extend(move_prince_joey(board, i ,j, square))
+
+
+
+
+    # do I really need two seperate loops ?
     if board.player_move == black:
         for i, row in enumerate(board.board):
             for j, square in enumerate(row):
@@ -373,11 +413,15 @@ def generate_boards(board):
 
                 if square == black_knight:
                     new_boards.extend(move_knight(board, i, j, square))
+                
+                if square == black_prince_joey:
+                    new_boards.extend(move_prince_joey(board, i ,j, square))
 
                 
 
-    for board in new_boards:
-        print(str(board))
+    # for board in new_boards:
+        # print(str(board))
+    print(len(new_boards))
 
 
 def main():
