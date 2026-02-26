@@ -69,6 +69,14 @@ capturable_black = {black_serpent, black_old_woman, black_grand_empress, black_p
                 black_beekeeper, black_king, black_king_with_jet, black_pawn,
                 black_bishop, black_knight, black_rook}
 
+poisonable_white = {white_serpent, white_old_woman, white_grand_empress, white_prince_joey, 
+                white_catapult, white_gorilla, white_beekeeper, white_king, white_king_with_jet, white_pawn,
+                white_bishop, white_knight, white_rook}
+
+poisonable_black = {black_serpent, black_old_woman, black_grand_empress, black_prince_joey, 
+                black_catapult, black_gorilla, black_beekeeper, black_king, black_king_with_jet, black_pawn,
+                black_bishop, black_knight, black_rook}
+
 white_pieces = {white_serpent, white_old_woman, white_grand_empress, white_prince_joey, 
                 white_catapult, white_gorilla, white_golf_cart, white_time_machine,
                 white_beekeeper, white_king, white_king_with_jet, white_pawn,
@@ -197,7 +205,7 @@ TODO: need to add someting for jetpack
 def is_occupied(board, y, x):
     
     # print(f"Is occupied {y}, {x}")
-    if board[y][x] == empty or board[y][x] == transporter:
+    if board[y][x] == empty or board[y][x] == transporter or board[y][x] == jet_pack:
         return False
     
     return True
@@ -212,12 +220,148 @@ def refill_empty_space(board, y, x):
         board.board[y][x] = transporter
     elif y == 7 and x == 1:
         board.board[y][x] = transporter
-    if y == 3 and x == 9:
+    elif y == 3 and x == 9:
         board.board[y][x] = transporter
-    if y == 7 and x == 9:
+    elif y == 7 and x == 9:
         board.board[y][x] = transporter
+    elif y == 5 and x == 5:
+        board.board[y][x] = jet_pack ## TODO: does jetpack get removed once equipped? - I don't think so
     else:
         board.board[y][x] = empty
+
+"""
+
+"""
+def old_woman_to_grand_empress(board, old_woman, coord_list):
+
+    print ("Checking for adj old_woman")
+    for coord in coord_list:
+        x = coord[0]
+        y = coord[1]
+        
+        if board.board[y][x] == old_woman:
+            
+            if old_woman == white_old_woman:
+                print("Changing old woman to grand empress")
+                board.board[y][x] = white_grand_empress
+                print(board.board)
+                return
+            elif old_woman == black_old_woman:
+                print("Changing old woman to grand empress")
+                board.board[y][x] = black_grand_empress
+                print(board.board)
+                return
+
+"""
+Returns the coordinates adjacent to poisoned piece but not adjacent to serpent
+"""
+def check_for_adj_old_woman(board, piece_y, piece_x, serpent, serpent_y, serpent_x):
+
+    piece_eight_square = get_eight_square(piece_y, piece_x)
+    serpent_eight_square = get_eight_square(serpent_y, serpent_x)
+
+    # find everything adj to poisoned piece that is not adj to serpent
+    piece_adj_not_in_serp_adj = list(set(piece_eight_square) - set(serpent_eight_square))
+    piece_adj_not_in_serp_adj.remove((serpent_y, serpent_x))
+
+    # print(piece_adj_not_in_serp_adj)
+
+    if serpent == white_serpent:
+        old_woman_to_grand_empress(board, black_old_woman, piece_adj_not_in_serp_adj)
+    elif serpent == black_serpent:
+        old_woman_to_grand_empress(board, white_old_woman, piece_adj_not_in_serp_adj)
+
+"""
+Serpent moves, poisoning and creation of grand empress
+"""
+def move_serpent(board, y, x, piece):
+
+    new_boards = []
+    possible_moves = get_eight_square(y, x)
+
+    for move in possible_moves:
+        
+        new_y = move[0]
+        new_x = move[1]
+        found_old_woman = False
+        old_woman_poisoned = False
+        # print(new_y, new_x)
+        
+        if is_occupied(board.board, new_y, new_x) == False:
+            
+            new_board = new_board_creation(board, y, x, new_y, new_x, piece)
+            new_boards.append(new_board) ## TODO: append later?
+            
+            pieces = get_eight_square_pieces(new_board, new_y, new_x)
+
+            print(piece)
+            if piece == white_serpent:
+                for _piece in pieces:
+                    
+                    _piece_type = _piece[0]
+                    _piece_y = _piece[1]
+                    _piece_x = _piece[2]
+                    
+                    if _piece_type in poisonable_black:
+                        refill_empty_space(new_board, _piece_y, _piece_x)
+
+            if piece == black_serpent:
+                for _piece in pieces:
+                    
+                    _piece_type = _piece[0]
+                    _piece_y = _piece[1]
+                    _piece_x = _piece[2]
+                    
+                    if _piece_type in poisonable_white:
+                        refill_empty_space(new_board, _piece_y, _piece_x)
+
+
+            # check if the old woman is one of the pieces to be removed, if she is
+            # don't see if she can be changed into Grand Empress
+            # print(piece)
+            # print(pieces)
+            # if piece == white_serpent:
+            #     for _piece in pieces:
+            #         _piece_type = _piece[0]
+            #         if _piece_type == black_old_woman:
+            #             print("Old woman is in poison area")
+            #             old_woman_poisoned = True
+
+            # if old_woman_poisoned == False:
+                
+            #     for _piece in pieces:
+
+            #         _piece_type = _piece[0]
+            #         _piece_y = _piece[1]
+            #         _piece_x = _piece[2]
+                    
+            #         if piece == white_serpent:
+            #             if _piece_type in poisonable_black:
+            #                 print(f"Serpent poisons {_piece_type} {_piece_y} {_piece_x}")
+            #                 print(new_board)
+            #                 if check_for_adj_old_woman(new_board, _piece_y, _piece_x, piece, new_y, new_x) == True:
+            #                     found_old_woman = True
+            #                 refill_empty_space(new_board, _piece_y, _piece_x)
+            #                 print(new_board)
+            #                 if found_old_woman == True:
+            #                     break
+                    
+            #         elif piece == black_serpent:
+            #             if _piece_type in poisonable_white:
+            #                 print(f"Serpent poisons {_piece_type} {_piece_y} {_piece_x}")
+            #                 refill_empty_space(new_board, _piece_y, _piece_x)
+
+        
+    # TODO: what happens when a piece moves into poison area 
+    # TODO: need to add the old lady -> grand empress
+    # print("New boards: ")
+    # for board in new_boards:
+    #     print(board.board)
+
+    for board in new_boards:
+        print(board.board)
+    return new_boards
+
 
 """
 Pawns have their own seperate logic because they move and capture in different ways
@@ -310,7 +454,7 @@ def move_knight(board, y, x, piece):
         
         ## check if the spot is unoccupied
         if is_occupied(board.board, new_y, new_x) == False:
-            print(f"Knight can move to {new_y}, {new_x}")
+            # print(f"Knight can move to {new_y}, {new_x}")
             new_boards.append(new_board_creation(board, y, x, new_y, new_x, piece))
         
         ## otherwise see if something capturable resides there
@@ -353,21 +497,39 @@ def new_board_creation(old_board, old_y, old_x, new_y, new_x, piece):
 
 
 """
-TODO: is in 8 square
+Returns the pieces surronding a specified point on the board on a list
 """
+def get_eight_square_pieces(board, y, x):
+
+    eight_square = [(y-1, x), (y-1, x+1), (y, x+1), (y+1, x+1), 
+                    (y+1, x), (y+1, x-1), (y,x-1), (y-1, x-1)]
+    
+    eight_square_pieces = []
+
+    for square in eight_square:
+        if in_bounds(square[0], square[1]) == True:
+            if is_occupied(board.board, square[0], square[1]) == True:
+                eight_square_pieces.append((board.board[square[0], square[1]], square[0], square[1]))
+
+    return eight_square_pieces
+
 
 """
 Returns the 8 square co-ordinates around specified y,x
 """
 def get_eight_square(y, x):
 
-    eight_square = [(y-1, x), (y-1, x+1), (y, x+1), (y+1, x+1), (y+1, x), (y+1, x-1), (y,x-1), (y-1, x-1)]
+    eight_square = [(y-1, x), (y-1, x+1), (y, x+1), (y+1, x+1), 
+                    (y+1, x), (y+1, x-1), (y,x-1), (y-1, x-1)]
     in_bounds_eight_square = []
+
 
     for square in eight_square:
         if in_bounds(square[0], square[1]) == True:
             in_bounds_eight_square.append((square[0], square[1]))
-    
+
+    # print(in_bounds_eight_square)
+
     return in_bounds_eight_square
 
 """
@@ -390,13 +552,16 @@ def generate_boards(board):
                 # if square is white and is_paralyzed() == True:
                     # continue
 
-                if square == white_pawn:
+                if square == white_serpent:
+                    new_boards.extend(move_serpent(board, i, j, square))
+
+                elif square == white_pawn:
                     new_boards.extend(move_pawn(board, i, j, square))
                 
-                if square == white_knight:
+                elif square == white_knight:
                     new_boards.extend(move_knight(board, i, j, square))
 
-                if square == white_prince_joey:
+                elif square == white_prince_joey:
                     new_boards.extend(move_prince_joey(board, i ,j, square))
 
 
@@ -407,14 +572,16 @@ def generate_boards(board):
         for i, row in enumerate(board.board):
             for j, square in enumerate(row):
 
-                # add black pawn
-                if square == black_pawn:
+                if square == black_serpent:
+                    new_boards.extend(move_serpent(board, i, j, square))
+                
+                elif square == black_pawn:
                     new_boards.extend(move_pawn(board, i, j, square))
 
-                if square == black_knight:
+                elif square == black_knight:
                     new_boards.extend(move_knight(board, i, j, square))
                 
-                if square == black_prince_joey:
+                elif square == black_prince_joey:
                     new_boards.extend(move_prince_joey(board, i ,j, square))
 
                 
@@ -474,3 +641,5 @@ if __name__ == "__main__":
 ## read from standard in so you don't have to use a file
 
 # move into poison area allowed or not? calculate poisoned things as after effect or immediately?
+
+# does jetpack get removed once equipped?
