@@ -367,7 +367,7 @@ def moves_and_captures_like_king(board, y, x, piece):
         new_x = move[1]
     
         if is_occupied(board.board, new_y, new_x) == False:
-            print(f"{piece} can move to {new_y}, {new_x}")
+            # print(f"{piece} can move to {new_y}, {new_x}")
             new_boards.append(new_board_creation(board, y, x, new_y, new_x, piece))
         
         elif can_capture(board.board, new_y, new_x, piece) == True:
@@ -474,6 +474,85 @@ def move_king(board, y, x, piece):
         # print(board.board)
 
     return new_boards
+
+
+def get_diagonal_moves(y, x):
+    
+    # max_y = 11 - y
+    # max_x = 11 - x
+
+    # iteration_max = max(max_y, max_x)
+    # print(iteration_max)
+
+    possible_moves = []
+    up_left_list = []
+    down_left_list = []
+    up_right_list = []
+    down_right_list = []
+    print (y, x)
+
+    for i in range(1, 11):
+
+        down_right = (y+i, x+i)
+        if in_bounds(down_right[0], down_right[1]) == True:
+            down_right_list.append(down_right)
+
+        down_left = (y+i, x-i)
+        if in_bounds(down_left[0], down_left[1]) == True:
+            down_left_list.append(down_left)
+
+        up_right = (y-i, x+i)
+        if in_bounds(up_right[0], up_right[1]) == True:
+            up_right_list.append(up_right)
+        
+        up_left = (y-i, x-i)
+        if in_bounds(up_left[0], up_left[1]) == True:
+            up_left_list.append(up_left)
+
+    possible_moves.append(down_right_list)
+    possible_moves.append(down_left_list)
+    possible_moves.append(up_right_list)
+    possible_moves.append(up_left_list)
+
+    print(possible_moves)
+    return possible_moves
+
+"""
+Shared function because both bishop and King with Jet Pack move with same logic
+"""
+def moves_like_bishop(board, y, x, square):
+   
+    new_boards = []
+    diagonal_moves = get_diagonal_moves(y, x)
+
+    for diagonal in diagonal_moves:
+        print(diagonal)
+        
+        for move in diagonal:
+            
+            move_y = move[0]
+            move_x = move[1]
+            
+            ## not occupied generate move to this spot
+            if is_occupied(board.board, move_y, move_x) == False:
+                print(f"{square} can move to:", move_y, move_x)
+                new_boards.append(new_board_creation(board, y, x, move_y, move_x, square))
+            
+            ## occupied see if it's capturable
+            else:
+                if can_capture(board.board, move_y, move_x, square) == True:
+                    new_boards.append(new_board_creation(board, y, x, move_y, move_x, square))
+                break
+    
+    return new_boards
+
+
+"""
+Moves bishop, uses utility function because others will move this way too
+"""
+def move_bishop(board, y, x, square):
+    return moves_like_bishop(board, y, x, square)
+
 
 """
 Calculates the knights possible moves
@@ -596,6 +675,10 @@ def generate_boards(board):
                 elif square == white_pawn:
                     new_boards.extend(move_pawn(board, i, j, square))
 
+                elif square == white_bishop:
+                    # new_boards.extend(move_bishop(board, i, j, square))
+                    move_bishop(board, i, j, square)
+                
                 elif square == white_knight:
                     new_boards.extend(move_knight(board, i, j, square))
 
@@ -619,6 +702,10 @@ def generate_boards(board):
                 elif square == black_pawn:
                     new_boards.extend(move_pawn(board, i, j, square))
                 
+                elif square == black_bishop:
+                    # new_boards.extend(move_bishop(board, i, j, square))
+                    move_bishop(board, i, j, square)
+
                 elif square == black_knight:
                     new_boards.extend(move_knight(board, i, j, square))
 
