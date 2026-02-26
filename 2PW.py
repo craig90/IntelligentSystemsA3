@@ -212,7 +212,7 @@ def is_occupied(board, y, x):
 
 
 """
-TODO: going to need to add something for jetpack
+Refills an empty space with empty/transporter/or jetpack
 """
 def refill_empty_space(board, y, x):
 
@@ -225,7 +225,7 @@ def refill_empty_space(board, y, x):
     elif y == 7 and x == 9:
         board.board[y][x] = transporter
     elif y == 5 and x == 5:
-        board.board[y][x] = jet_pack ## TODO: does jetpack get removed once equipped? - I don't think so
+        board.board[y][x] = jet_pack
     else:
         board.board[y][x] = empty
 
@@ -354,6 +354,39 @@ def move_serpent(board, y, x, piece):
 
 
 """
+This is for king, joey, and old woman since they share the same logic
+Might work for beekeeper too. I need to check
+"""
+def moves_and_captures_like_king(board, y, x, piece):
+
+    new_boards = []
+    possible_moves = get_eight_square(y, x)
+
+    for move in possible_moves:
+        new_y = move[0]
+        new_x = move[1]
+    
+        if is_occupied(board.board, new_y, new_x) == False:
+            print(f"{piece} can move to {new_y}, {new_x}")
+            new_boards.append(new_board_creation(board, y, x, new_y, new_x, piece))
+        
+        elif can_capture(board.board, new_y, new_x, piece) == True:
+            # print(f"{piece} can capture to {new_y}, {new_x}")
+            new_boards.append(new_board_creation(board, y, x, new_y, new_x, piece))
+    
+    # for board in new_boards:
+        # print(board.board)
+
+    return new_boards
+
+"""
+Since this function shares logic with king move, used shared function
+"""
+def move_old_woman(board, y, x, piece):
+    return (moves_and_captures_like_king(board, y, x, piece))
+
+
+"""
 Pawns have their own seperate logic because they move and capture in different ways
 Not a lot of code can be shared with other pieces
 """
@@ -423,6 +456,25 @@ def move_pawn(board, y, x, piece):
     return new_boards
 
 
+def move_king(board, y, x, piece):
+    
+    new_boards = moves_and_captures_like_king(board, y, x, piece)
+
+    for board in new_boards:
+        if board.board[5][5] == piece:
+            # print("King gets jetpack")
+            if piece == white_king:
+                board.board[5][5] = white_king_with_jet
+            elif piece == black_king:
+                board.board[5][5] = black_king_with_jet
+            else:
+                print ("Error")
+    
+    # for board in new_boards:
+        # print(board.board)
+
+    return new_boards
+
 """
 Calculates the knights possible moves
 """
@@ -455,26 +507,10 @@ def move_knight(board, y, x, piece):
 
 """
 Moves prince joey and returns list of boards with his possible moves
+Uses same logic as king, so call shared function
 """
 def move_prince_joey(board, y, x, piece):
-
-    new_boards = []
-    possible_moves = get_eight_square(y, x)
-
-    for move in possible_moves:
-        new_y = move[0]
-        new_x = move[1]
-    
-        # there is def duplicate logic here from above function
-        if is_occupied(board.board, new_y, new_x) == False:
-            # print(f"Prince Joey can move to {new_y}, {new_x}")
-            new_boards.append(new_board_creation(board, y, x, new_y, new_x, piece))
-        
-        elif can_capture(board.board, new_y, new_x, piece) == True:
-            # print(f"Prince Joey can capture to {new_y}, {new_x}")
-            new_boards.append(new_board_creation(board, y, x, new_y, new_x, piece))
-    
-    return new_boards
+    return moves_and_captures_like_king(board, y, x, piece)
     
 def new_board_creation(old_board, old_y, old_x, new_y, new_x, piece):
 
@@ -534,6 +570,9 @@ def generate_boards(board):
 
     new_boards = []
 
+    ## I don't think its necessary to break these into two big if statement but it
+    ## can potentially help protect against moving both colours
+
     if board.player_move == white:
         for i, row in enumerate(board.board):
             for j, square in enumerate(row):
@@ -545,34 +584,43 @@ def generate_boards(board):
                 if square == white_serpent:
                     new_boards.extend(move_serpent(board, i, j, square))
 
-                elif square == white_pawn:
-                    new_boards.extend(move_pawn(board, i, j, square))
-                
-                elif square == white_knight:
-                    new_boards.extend(move_knight(board, i, j, square))
+                elif square == white_old_woman:
+                    new_boards.extend(move_old_woman(board, i, j, square))
 
                 elif square == white_prince_joey:
                     new_boards.extend(move_prince_joey(board, i ,j, square))
+                
+                elif square == white_king:
+                    new_boards.extend(move_king(board, i, j, square))
+                
+                elif square == white_pawn:
+                    new_boards.extend(move_pawn(board, i, j, square))
+
+                elif square == white_knight:
+                    new_boards.extend(move_knight(board, i, j, square))
 
 
-
-
-    # do I really need two seperate loops ?
-    if board.player_move == black:
+    elif board.player_move == black:
         for i, row in enumerate(board.board):
             for j, square in enumerate(row):
 
                 if square == black_serpent:
                     new_boards.extend(move_serpent(board, i, j, square))
-                
-                elif square == black_pawn:
-                    new_boards.extend(move_pawn(board, i, j, square))
 
-                elif square == black_knight:
-                    new_boards.extend(move_knight(board, i, j, square))
+                elif square == black_old_woman:
+                    new_boards.extend(move_old_woman(board, i, j, square))
                 
                 elif square == black_prince_joey:
                     new_boards.extend(move_prince_joey(board, i ,j, square))
+                
+                elif square == black_king:
+                    new_boards.extend(move_king(board, i ,j, square))
+                
+                elif square == black_pawn:
+                    new_boards.extend(move_pawn(board, i, j, square))
+                
+                elif square == black_knight:
+                    new_boards.extend(move_knight(board, i, j, square))
 
                 
 
@@ -632,4 +680,4 @@ if __name__ == "__main__":
 
 # move into poison area allowed or not? calculate poisoned things as after effect or immediately?
 
-# does jetpack get removed once equipped?
+# does jetpack get removed once equipped? - no both can become kings with jetpacks
