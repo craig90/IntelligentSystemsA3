@@ -315,6 +315,8 @@ def move_serpent(board, y, x, piece):
 
                     if check_for_adj_old_woman(new_board, _piece_y, _piece_x, piece, new_y, new_x) == True:
                         # print("Found adjecent old women")
+                        # also remove serpent when there is adj old woman
+                        refill_empty_space(new_board, new_y, new_x)
                         break
 
             if piece == black_serpent:
@@ -337,15 +339,17 @@ def move_serpent(board, y, x, piece):
 
                     if check_for_adj_old_woman(new_board, _piece_y, _piece_x, piece, new_y, new_x) == True:
                         # print("Found adjecent old women")
+                        # also remove serpent when there is adj old woman
+                        refill_empty_space(new_board, new_y, new_x)
                         break
 
             
 
         
-    # TODO: what happens when a piece moves into poison area 
+    # TODO: what happens when a piece moves into poison area
 
-    for board in new_boards:
-        print(board.board)
+    # for board in new_boards:
+        # print(board.board)
     return new_boards
 
 
