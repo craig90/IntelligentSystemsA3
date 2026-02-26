@@ -489,7 +489,7 @@ def get_diagonal_moves(y, x):
     down_left_list = []
     up_right_list = []
     down_right_list = []
-    print (y, x)
+    # print (y, x)
 
     for i in range(1, 11):
 
@@ -514,7 +514,7 @@ def get_diagonal_moves(y, x):
     possible_moves.append(up_right_list)
     possible_moves.append(up_left_list)
 
-    print(possible_moves)
+    # print(possible_moves)
     return possible_moves
 
 """
@@ -526,7 +526,7 @@ def moves_like_bishop(board, y, x, square):
     diagonal_moves = get_diagonal_moves(y, x)
 
     for diagonal in diagonal_moves:
-        print(diagonal)
+        # print(diagonal)
         
         for move in diagonal:
             
@@ -551,6 +551,13 @@ def moves_like_bishop(board, y, x, square):
 Moves bishop, uses utility function because others will move this way too
 """
 def move_bishop(board, y, x, square):
+    return moves_like_bishop(board, y, x, square)
+
+
+"""
+Moves King with Jet Pack, calls utility function since it moves like bishop
+"""
+def move_king_with_jetpack(board, y, x, square):
     return moves_like_bishop(board, y, x, square)
 
 
@@ -671,13 +678,15 @@ def generate_boards(board):
                 
                 elif square == white_king:
                     new_boards.extend(move_king(board, i, j, square))
+
+                elif square == white_king_with_jet:
+                    new_boards.extend(move_king_with_jetpack(board, i, j, square))
                 
                 elif square == white_pawn:
                     new_boards.extend(move_pawn(board, i, j, square))
 
                 elif square == white_bishop:
-                    # new_boards.extend(move_bishop(board, i, j, square))
-                    move_bishop(board, i, j, square)
+                    new_boards.extend(move_bishop(board, i, j, square))
                 
                 elif square == white_knight:
                     new_boards.extend(move_knight(board, i, j, square))
@@ -699,12 +708,14 @@ def generate_boards(board):
                 elif square == black_king:
                     new_boards.extend(move_king(board, i ,j, square))
                 
+                elif square == black_king_with_jet:
+                    new_boards.extend(move_king_with_jetpack(board, i ,j, square))
+                
                 elif square == black_pawn:
                     new_boards.extend(move_pawn(board, i, j, square))
                 
                 elif square == black_bishop:
-                    # new_boards.extend(move_bishop(board, i, j, square))
-                    move_bishop(board, i, j, square)
+                    new_boards.extend(move_bishop(board, i, j, square))
 
                 elif square == black_knight:
                     new_boards.extend(move_knight(board, i, j, square))
@@ -768,3 +779,6 @@ if __name__ == "__main__":
 # move into poison area allowed or not? calculate poisoned things as after effect or immediately?
 
 # does jetpack get removed once equipped? - no both can become kings with jetpacks
+
+# bishop and rook moves will have to be adjusted for beekeeper, I don't think this will affect anything that
+# moves like a king
