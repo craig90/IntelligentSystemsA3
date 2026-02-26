@@ -234,23 +234,25 @@ def refill_empty_space(board, y, x):
 """
 def old_woman_to_grand_empress(board, old_woman, coord_list):
 
-    print ("Checking for adj old_woman")
+    # print ("Checking for adj old_woman")
     for coord in coord_list:
-        x = coord[0]
-        y = coord[1]
+        y = coord[0]
+        x = coord[1]
         
         if board.board[y][x] == old_woman:
             
             if old_woman == white_old_woman:
-                print("Changing old woman to grand empress")
+                # print("Changing old woman to grand empress")
                 board.board[y][x] = white_grand_empress
-                print(board.board)
-                return
+                # print(board.board)
+                return True
             elif old_woman == black_old_woman:
-                print("Changing old woman to grand empress")
+                # print("Changing old woman to grand empress")
                 board.board[y][x] = black_grand_empress
-                print(board.board)
-                return
+                # print(board.board)
+                return True
+    
+    return False
 
 """
 Returns the coordinates adjacent to poisoned piece but not adjacent to serpent
@@ -267,9 +269,9 @@ def check_for_adj_old_woman(board, piece_y, piece_x, serpent, serpent_y, serpent
     # print(piece_adj_not_in_serp_adj)
 
     if serpent == white_serpent:
-        old_woman_to_grand_empress(board, black_old_woman, piece_adj_not_in_serp_adj)
+        return old_woman_to_grand_empress(board, black_old_woman, piece_adj_not_in_serp_adj)
     elif serpent == black_serpent:
-        old_woman_to_grand_empress(board, white_old_woman, piece_adj_not_in_serp_adj)
+        return old_woman_to_grand_empress(board, white_old_woman, piece_adj_not_in_serp_adj)
 
 """
 Serpent moves, poisoning and creation of grand empress
@@ -279,23 +281,22 @@ def move_serpent(board, y, x, piece):
     new_boards = []
     possible_moves = get_eight_square(y, x)
 
-    for move in possible_moves:
+    for i, move in enumerate(possible_moves):
         
         new_y = move[0]
         new_x = move[1]
-        found_old_woman = False
-        old_woman_poisoned = False
-        # print(new_y, new_x)
         
         if is_occupied(board.board, new_y, new_x) == False:
             
             new_board = new_board_creation(board, y, x, new_y, new_x, piece)
-            new_boards.append(new_board) ## TODO: append later?
+            # print(new_board)
+            new_boards.append(new_board)
             
             pieces = get_eight_square_pieces(new_board, new_y, new_x)
 
-            print(piece)
             if piece == white_serpent:
+                
+                # remove poisoned pieces first
                 for _piece in pieces:
                     
                     _piece_type = _piece[0]
@@ -305,7 +306,19 @@ def move_serpent(board, y, x, piece):
                     if _piece_type in poisonable_black:
                         refill_empty_space(new_board, _piece_y, _piece_x)
 
+                # check for old woman being adjecent to removed pieces    
+                for _piece in pieces:
+                    
+                    _piece_type = _piece[0]
+                    _piece_y = _piece[1]
+                    _piece_x = _piece[2]        
+
+                    if check_for_adj_old_woman(new_board, _piece_y, _piece_x, piece, new_y, new_x) == True:
+                        # print("Found adjecent old women")
+                        break
+
             if piece == black_serpent:
+                
                 for _piece in pieces:
                     
                     _piece_type = _piece[0]
@@ -315,48 +328,21 @@ def move_serpent(board, y, x, piece):
                     if _piece_type in poisonable_white:
                         refill_empty_space(new_board, _piece_y, _piece_x)
 
-
-            # check if the old woman is one of the pieces to be removed, if she is
-            # don't see if she can be changed into Grand Empress
-            # print(piece)
-            # print(pieces)
-            # if piece == white_serpent:
-            #     for _piece in pieces:
-            #         _piece_type = _piece[0]
-            #         if _piece_type == black_old_woman:
-            #             print("Old woman is in poison area")
-            #             old_woman_poisoned = True
-
-            # if old_woman_poisoned == False:
-                
-            #     for _piece in pieces:
-
-            #         _piece_type = _piece[0]
-            #         _piece_y = _piece[1]
-            #         _piece_x = _piece[2]
+                # check for old woman being adjecent to removed pieces    
+                for _piece in pieces:
                     
-            #         if piece == white_serpent:
-            #             if _piece_type in poisonable_black:
-            #                 print(f"Serpent poisons {_piece_type} {_piece_y} {_piece_x}")
-            #                 print(new_board)
-            #                 if check_for_adj_old_woman(new_board, _piece_y, _piece_x, piece, new_y, new_x) == True:
-            #                     found_old_woman = True
-            #                 refill_empty_space(new_board, _piece_y, _piece_x)
-            #                 print(new_board)
-            #                 if found_old_woman == True:
-            #                     break
-                    
-            #         elif piece == black_serpent:
-            #             if _piece_type in poisonable_white:
-            #                 print(f"Serpent poisons {_piece_type} {_piece_y} {_piece_x}")
-            #                 refill_empty_space(new_board, _piece_y, _piece_x)
+                    _piece_type = _piece[0]
+                    _piece_y = _piece[1]
+                    _piece_x = _piece[2]        
+
+                    if check_for_adj_old_woman(new_board, _piece_y, _piece_x, piece, new_y, new_x) == True:
+                        # print("Found adjecent old women")
+                        break
+
+            
 
         
     # TODO: what happens when a piece moves into poison area 
-    # TODO: need to add the old lady -> grand empress
-    # print("New boards: ")
-    # for board in new_boards:
-    #     print(board.board)
 
     for board in new_boards:
         print(board.board)
