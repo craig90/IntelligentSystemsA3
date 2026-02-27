@@ -456,6 +456,36 @@ def move_pawn(board, y, x, piece):
     return new_boards
 
 
+"""
+golf cart can only move left and right when it's not charged
+"""
+def move_golf_cart(board, y, x, piece):
+
+    new_boards = []
+
+    if in_bounds(y, x-1):
+        if is_occupied(board.board, y, x-1) == False:
+            # print(f"{piece} can move to ", y, x-1)
+            new_boards.append(new_board_creation(board, y, x, y, x-1, piece))
+        else:
+            if can_capture(board.board, y, x-1, piece):
+                # print(f"{piece} can capture to ", y, x-1)
+                new_boards.append(new_board_creation(board, y, x, y, x-1, piece))
+    
+    if in_bounds(y, x+1):
+        if is_occupied(board.board, y, x+1) == False:
+            # print(f"{piece} can move to ", y, x+1)
+            new_boards.append(new_board_creation(board, y, x, y, x+1, piece))
+        else:
+            if can_capture(board.board, y, x+1, piece):
+                # print(f"{piece} can capture to ", y, x+1)
+                new_boards.append(new_board_creation(board, y, x, y, x+1, piece))
+
+    # for board in new_boards:
+        # print(board)
+
+    return new_boards
+
 def move_king(board, y, x, piece):
     
     new_boards = moves_and_captures_like_king(board, y, x, piece)
@@ -676,6 +706,9 @@ def generate_boards(board):
                 elif square == white_prince_joey:
                     new_boards.extend(move_prince_joey(board, i ,j, square))
                 
+                elif square == white_golf_cart:
+                    new_boards.extend(move_golf_cart(board, i, j, square))
+                
                 elif square == white_king:
                     new_boards.extend(move_king(board, i, j, square))
 
@@ -704,6 +737,9 @@ def generate_boards(board):
                 
                 elif square == black_prince_joey:
                     new_boards.extend(move_prince_joey(board, i ,j, square))
+                
+                elif square == black_golf_cart:
+                    new_boards.extend(move_golf_cart(board, i, j, square))
                 
                 elif square == black_king:
                     new_boards.extend(move_king(board, i ,j, square))
