@@ -588,6 +588,43 @@ def get_diagonal_moves(y, x):
     return possible_moves
 
 """
+Returns a list of list containing each directions horizontal moves
+"""
+def get_horizontal_moves(y, x):
+
+    possible_moves = []
+    left_list = []
+    right_list = []
+    up_list = []
+    down_list = []
+
+    for i in range(1, 11):
+
+        right = (y, x+i)
+        if in_bounds(right[0], right[1]) == True:
+            right_list.append(right)
+
+        left = (y, x-i)
+        if in_bounds(left[0], left[1]) == True:
+            left_list.append(left)
+
+        down = (y-i, x)
+        if in_bounds(down[0], down[1]) == True:
+            down_list.append(down)
+        
+        up = (y+i, x)
+        if in_bounds(up[0], up[1]) == True:
+            up_list.append(up)
+
+    possible_moves.append(right_list)
+    possible_moves.append(left_list)
+    possible_moves.append(down_list)
+    possible_moves.append(up_list)
+    
+    # print(possible_moves)
+    return possible_moves
+
+"""
 Shared function because both bishop and King with Jet Pack move with same logic
 """
 def moves_like_bishop(board, y, x, square):
@@ -660,6 +697,40 @@ def move_knight(board, y, x, piece):
             new_boards.append(new_board_creation(board, y, x, new_y, new_x, piece))
 
     return new_boards
+
+"""
+Move rook
+"""
+def move_rook(board, y, x, piece):
+
+    new_boards = []
+    horizontal_moves = get_horizontal_moves(y, x)
+
+    print(horizontal_moves)
+
+    for horizontal in horizontal_moves:
+        # print(diagonal)
+        
+        for move in horizontal:
+            
+            move_y = move[0]
+            move_x = move[1]
+            
+            ## not occupied generate move to this spot
+            if is_occupied(board.board, move_y, move_x) == False:
+                print(f"{piece} can move to:", move_y, move_x)
+                new_boards.append(new_board_creation(board, y, x, move_y, move_x, piece))
+            
+            ## occupied see if it's capturable
+            else:
+                if can_capture(board.board, move_y, move_x, piece) == True:
+                    new_boards.append(new_board_creation(board, y, x, move_y, move_x, piece))
+                break
+    
+    return new_boards
+
+
+
 
 """
 Moves prince joey and returns list of boards with his possible moves
@@ -767,6 +838,9 @@ def generate_boards(board):
                 elif square == white_knight:
                     new_boards.extend(move_knight(board, i, j, square))
 
+                elif square == white_rook:
+                    new_boards.extend(move_rook(board, i, j, square))
+
 
     elif board.player_move == black:
         for i, row in enumerate(board.board):
@@ -801,6 +875,9 @@ def generate_boards(board):
 
                 elif square == black_knight:
                     new_boards.extend(move_knight(board, i, j, square))
+                
+                elif square == black_rook:
+                    new_boards.extend(move_rook(board, i, j, square))
 
                 
 
@@ -868,4 +945,5 @@ if __name__ == "__main__":
 ## TODO: remember to add serpent poisons when they enter serpent radious
 ## TODO: confirm if there is a gorilla there that it doesn't push
 ## double check gorilla logic in general
+## TODO: does gorilla push something into the bee swarm
 ## TODO: potentially test boundaries more, I don't want the program to crash
