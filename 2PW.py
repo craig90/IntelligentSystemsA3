@@ -455,6 +455,46 @@ def move_pawn(board, y, x, piece):
 
     return new_boards
 
+"""
+Gorilla move -> gorilla can push another peace that is not a gorilla
+"""
+def move_gorilla(board, y, x, piece):
+
+    new_boards = []
+    moves = get_eight_square(y, x)
+
+    for move in moves:
+
+        new_y = move[0]
+        new_x = move[1]
+
+        if is_occupied(board.board, new_y, new_x) == False:
+            # print("Move gorilla to ", new_y, new_x)
+            new_boards.append(new_board_creation(board, y, x, new_y, new_x, piece))
+        else:
+            
+            pushed_piece = board.board[new_y][new_x]
+            
+            if pushed_piece != black_gorilla and pushed_piece != white_gorilla:
+            
+                y_change = new_y - y
+                x_change = new_x - x
+                new_new_y = new_y + y_change
+                new_new_x = new_x + x_change
+                
+                # print(f"{pushed_piece} {y_change} {x_change}")
+
+                if in_bounds(new_new_y, new_new_x):
+                    if board.board[new_new_y][new_new_x] != black_gorilla and board.board[new_new_y][new_new_x] != white_gorilla:
+                        # print(f"Gorilla pushes {pushed_piece} from {new_y},{new_x} to {new_new_y, new_new_x}")
+                        new_board = new_board_creation(board, y, x, new_y, new_x, piece)
+                        new_board.board[new_new_y][new_new_x] = pushed_piece
+                        new_boards.append(new_board)
+
+    # for board in new_boards:
+        # print(board)
+    
+    return new_boards
 
 """
 golf cart can only move left and right when it's not charged
@@ -706,6 +746,9 @@ def generate_boards(board):
                 elif square == white_prince_joey:
                     new_boards.extend(move_prince_joey(board, i ,j, square))
                 
+                elif square == white_gorilla:
+                    new_boards.extend(move_gorilla(board, i ,j, square))
+
                 elif square == white_golf_cart:
                     new_boards.extend(move_golf_cart(board, i, j, square))
                 
@@ -737,6 +780,9 @@ def generate_boards(board):
                 
                 elif square == black_prince_joey:
                     new_boards.extend(move_prince_joey(board, i ,j, square))
+                
+                elif square == black_gorilla:
+                    new_boards.extend(move_gorilla(board, i ,j, square))
                 
                 elif square == black_golf_cart:
                     new_boards.extend(move_golf_cart(board, i, j, square))
@@ -818,3 +864,8 @@ if __name__ == "__main__":
 
 # bishop and rook moves will have to be adjusted for beekeeper, I don't think this will affect anything that
 # moves like a king
+
+## TODO: remember to add serpent poisons when they enter serpent radious
+## TODO: confirm if there is a gorilla there that it doesn't push
+## double check gorilla logic in general
+## TODO: potentially test boundaries more, I don't want the program to crash
