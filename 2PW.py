@@ -69,6 +69,26 @@ capturable_black = {black_serpent, black_old_woman, black_grand_empress, black_p
                 black_beekeeper, black_king, black_king_with_jet, black_pawn,
                 black_bishop, black_knight, black_rook}
 
+flingable_white = {white_serpent, white_old_woman, white_grand_empress, white_prince_joey, 
+                white_catapult, white_gorilla, white_golf_cart,
+                white_beekeeper, white_king, white_king_with_jet, white_pawn,
+                white_bishop, white_knight, white_rook}
+
+flingable_black = {black_serpent, black_old_woman, black_grand_empress, black_prince_joey, 
+                black_catapult, black_gorilla, black_golf_cart,
+                black_beekeeper, black_king, black_king_with_jet, black_pawn,
+                black_bishop, black_knight, black_rook}
+
+fling_onto_white = {white_serpent, white_old_woman, white_grand_empress, white_prince_joey, 
+                white_catapult, white_golf_cart, white_time_machine,
+                white_beekeeper, white_king_with_jet, white_pawn,
+                white_bishop, white_knight, white_rook}
+
+fling_onto_black = {black_serpent, black_old_woman, black_grand_empress, black_prince_joey, 
+                black_catapult, black_golf_cart,
+                black_beekeeper, black_king_with_jet, black_pawn,
+                black_bishop, black_knight, black_rook}
+
 poisonable_white = {white_serpent, white_old_woman, white_grand_empress, white_prince_joey, 
                 white_catapult, white_gorilla, white_beekeeper, white_king, white_king_with_jet, white_pawn,
                 white_bishop, white_knight, white_rook}
@@ -455,6 +475,98 @@ def move_pawn(board, y, x, piece):
 
     return new_boards
 
+
+"""
+Checks if an object can be landed on
+"""
+def can_recieve_fling(flung_piece, flung_onto_piece):
+
+    if flung_piece in white_pieces and flung_onto_piece in fling_onto_black:
+        return True
+    
+    if flung_piece in black_pieces and flung_onto_piece in fling_onto_white:
+        return True
+
+
+    
+"""
+Calculates where things can get flung to
+"""
+def fling_logic(board, cat_y, cat_x, piece, obj_y, obj_x):
+
+    # print(cat_y, cat_x, obj_y, obj_x)
+    new_boards = []
+
+    diff_y = cat_y - obj_y
+    diff_x = cat_x - obj_x
+
+    # print(diff_y, diff_x)
+
+    # fling_iterator(board, cat_y, cat_x, piece, dir_y, dir_x)
+
+    new_y = cat_y + diff_y
+    new_x = cat_x + diff_x
+    
+    while (in_bounds(new_y, new_x) == True):
+
+        ## check if can fling there
+        if is_occupied(board.board, new_y, new_x) == False:
+            # print(f"Can fling {piece} to {new_y} {new_x}")
+            new_boards.append(new_board_creation(board, obj_y, obj_x, new_y, new_x, piece))
+        elif can_recieve_fling(piece, board.board[new_y][new_x]) == True:
+            new_boards.append(new_board_creation(board, obj_y, obj_x, new_y, new_x, piece))
+            # print(f"Can fling {piece} to {new_y}, {new_x} and capture {board.board[new_y][new_x]}")
+
+        if (diff_y > 0):
+            diff_y += 1
+        elif (diff_y < 0):
+            diff_y -= 1
+        
+        if (diff_x > 0):
+            diff_x += 1
+        elif (diff_x < 0):
+            diff_x -= 1
+
+        new_y = cat_y + diff_y
+        new_x = cat_x + diff_x
+
+    # for board in new_boards:
+        # print(board)    
+
+    return new_boards
+        
+
+"""
+Moves that catapult as well as calculating where/what it can fling
+"""
+def move_catapult(board, y, x, piece):
+
+    new_boards = []
+    possible_moves = get_eight_square(y, x)
+
+    # check where it can move - in cannot capture so move only
+    for move in possible_moves:
+
+        obj_y = move[0]
+        obj_x = move[1]
+
+        if is_occupied(board.board, move[0], move[1]) == False:
+            # print(f"{piece} can move to {obj_y}, {obj_x}")
+            new_boards.append(new_board_creation(board, y, x, move[0], move[1], piece))
+        else:
+            if piece == white_catapult and board.board[obj_y][obj_x] in flingable_white:
+                # print(f"{piece} can fling {board.board[obj_y][obj_x]}")
+                new_boards.extend(fling_logic(board, y, x, board.board[obj_y][obj_x], obj_y, obj_x))
+
+            if piece == black_catapult and board.board[obj_y][obj_x] in flingable_black:
+                # print(f"{piece} can fling {board.board[obj_y][obj_x]}")
+                new_boards.extend(fling_logic(board, y, x, board.board[obj_y][obj_x], obj_y, obj_x))
+
+    # for board in new_boards:
+        # print(board)
+
+    return new_boards
+
 """
 Gorilla move -> gorilla can push another peace that is not a gorilla
 """
@@ -642,7 +754,7 @@ def moves_like_bishop(board, y, x, square):
             
             ## not occupied generate move to this spot
             if is_occupied(board.board, move_y, move_x) == False:
-                print(f"{square} can move to:", move_y, move_x)
+                # print(f"{square} can move to:", move_y, move_x)
                 new_boards.append(new_board_creation(board, y, x, move_y, move_x, square))
             
             ## occupied see if it's capturable
@@ -706,7 +818,7 @@ def move_rook(board, y, x, piece):
     new_boards = []
     horizontal_moves = get_horizontal_moves(y, x)
 
-    print(horizontal_moves)
+    # print(horizontal_moves)
 
     for horizontal in horizontal_moves:
         # print(diagonal)
@@ -718,7 +830,7 @@ def move_rook(board, y, x, piece):
             
             ## not occupied generate move to this spot
             if is_occupied(board.board, move_y, move_x) == False:
-                print(f"{piece} can move to:", move_y, move_x)
+                # print(f"{piece} can move to:", move_y, move_x)
                 new_boards.append(new_board_creation(board, y, x, move_y, move_x, piece))
             
             ## occupied see if it's capturable
@@ -815,7 +927,10 @@ def generate_boards(board):
                     new_boards.extend(move_old_woman(board, i, j, square))
 
                 elif square == white_prince_joey:
-                    new_boards.extend(move_prince_joey(board, i ,j, square))
+                    new_boards.extend(move_prince_joey(board, i, j, square))
+                
+                elif square == white_catapult:
+                    new_boards.extend(move_catapult(board, i, j, square))
                 
                 elif square == white_gorilla:
                     new_boards.extend(move_gorilla(board, i ,j, square))
@@ -854,6 +969,9 @@ def generate_boards(board):
                 
                 elif square == black_prince_joey:
                     new_boards.extend(move_prince_joey(board, i ,j, square))
+
+                elif square == black_catapult:
+                    new_boards.extend(move_catapult(board, i, j, square))
                 
                 elif square == black_gorilla:
                     new_boards.extend(move_gorilla(board, i ,j, square))
@@ -947,3 +1065,4 @@ if __name__ == "__main__":
 ## double check gorilla logic in general
 ## TODO: does gorilla push something into the bee swarm
 ## TODO: potentially test boundaries more, I don't want the program to crash
+## TODO: can't fing onto king, what about king with jetpack?
