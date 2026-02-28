@@ -995,8 +995,8 @@ left, down-right, left, up-right
 """
 def move_pieces_on_transporters(board):
 
-    print("\n")
-    print(board)
+    # print("\n")
+    # print(board)
 
     row_3_column_9 = board.board[3][9]
     row_7_column_1 = board.board[7][1]
@@ -1036,7 +1036,58 @@ def move_pieces_on_transporters(board):
     if refill_3_1 == True:
         refill_empty_space(board, 3, 1)
 
-    print(board)
+    # print(board)
+
+def explode_prince_joey(board):
+
+    w_j_y = -1
+    w_j_x = -1
+    b_j_y = -1
+    b_j_x = -1
+
+    # print(board)
+
+    for i, row in enumerate(board.board):
+        for j, square in enumerate(row):
+            
+            if board.board[i][j] == white_prince_joey:
+                w_j_y = i
+                w_j_x = j
+            
+            if board.board[i][j] == black_prince_joey:
+                b_j_y = i
+                b_j_x = j
+    
+    white_row_count = 0
+    black_row_count = 0
+    for i, row in enumerate(board.board):
+        
+        if i == w_j_y:
+            for j,cell in enumerate(row):
+                if board.board[i][j] in white_pieces or board.board[i][j] in black_pieces:
+                    white_row_count +=1
+
+        if i == b_j_y:
+            for j,cell in enumerate(row):
+                if board.board[i][j] in white_pieces or board.board[i][j] in black_pieces:
+                    black_row_count +=1
+        
+    if white_row_count % 5 == 0:
+        # print("White prince joey explodes")
+        adj_coords = get_eight_square(w_j_y, w_j_x)
+        for adj in adj_coords:
+            refill_empty_space(board, adj[0], adj[1])
+        refill_empty_space(board, w_j_y, w_j_x)
+
+    if black_row_count % 5 == 0:
+        # print("Black prince joey explodes")
+        adj_coords = get_eight_square(b_j_y, b_j_x)
+        for adj in adj_coords:
+            refill_empty_space(board, adj[0], adj[1])
+        refill_empty_space(board, b_j_y, b_j_x)
+    
+    # print(board)   
+    
     
 
 def after_effects(board):
@@ -1044,7 +1095,7 @@ def after_effects(board):
     # pawn_golf_cart_trigger()
     # time_machine_golf_cart_trigger()    
     move_pieces_on_transporters(board)
-    # exlode_print_joey()
+    explode_prince_joey(board)
 
 def generate_boards(board):
 
@@ -1145,8 +1196,8 @@ def generate_boards(board):
                 elif square == black_rook:
                     new_boards.extend(move_rook(board, i, j, square))
 
-    for new_board in new_boards:
-        after_effects(new_board)         
+    # for new_board in new_boards:
+        # after_effects(new_board)         
 
     # for board in new_boards:
         # print(str(board))
@@ -1163,6 +1214,7 @@ def main():
         board = Board( fp.read() );
 
     generate_boards(board)
+    # explode_prince_joey(board)
 
 
 if __name__ == "__main__":
@@ -1215,3 +1267,4 @@ if __name__ == "__main__":
 ## TODO: does gorilla push something into the bee swarm.. can gorilla be paralyzed - yes i believe so
 ## TODO: potentially test boundaries more, I don't want the program to crash
 ## TODO: can't fling onto king, what about king with jetpack?
+## TODO: double check after effects outside of main loop
