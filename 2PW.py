@@ -638,6 +638,18 @@ def move_golf_cart(board, y, x, piece):
 
     return new_boards
 
+"""
+Beekeeper can re-use the kings movement logic.. check to see if something is 
+paralyzed belongs in main loop
+Also have to check when generating moves for other characters that they 
+don't move into the swarm spaced
+"""
+def move_beekeeper(board, y, x, piece):
+
+    new_boards = moves_and_captures_like_king(board, y, x, piece)
+    return new_boards
+
+
 def move_king(board, y, x, piece):
     
     new_boards = moves_and_captures_like_king(board, y, x, piece)
@@ -853,8 +865,14 @@ def move_prince_joey(board, y, x, piece):
     
 def new_board_creation(old_board, old_y, old_x, new_y, new_x, piece):
 
-    ## TODO: flip player
     new_board = Board(str(old_board))
+    
+    # change player move
+    if new_board.player_move == white:
+        new_board.player_move = black
+    elif new_board.player_move == black:
+        new_board.player_move = white
+    
     new_board.board[new_y][new_x] = piece
     refill_empty_space(new_board, old_y, old_x)
     return new_board
@@ -899,9 +917,26 @@ def get_eight_square(y, x):
 
 """
 Temporarily return False
-TODO: This needs to be checked agianst enemy bee keeper
 """
-def is_paralyzed():
+def is_paralyzed(board, y, x, piece):
+    
+    adj_pieces = get_eight_square_pieces(board, y, x)
+
+    # poisonable and paralyzable work the same way
+    if piece in white_pieces and piece in poisonable_white:
+
+        for adj_piece in adj_pieces:
+            if adj_piece[0] == black_beekeeper:
+                # print(f"{piece} is paralyzed and can't move")
+                return True
+
+    if piece in black_pieces and piece in poisonable_black:
+        
+        for adj_piece in adj_pieces:
+            if adj_piece[0] == white_beekeeper:
+                # print(f"{piece} is paralyzed and can't move")
+                return True
+        
     return False
 
 
@@ -916,9 +951,8 @@ def generate_boards(board):
         for i, row in enumerate(board.board):
             for j, square in enumerate(row):
                 
-                # TODO add in paralyzation
-                # if square is white and is_paralyzed() == True:
-                    # continue
+                if is_paralyzed(board, i, j, square) == True:
+                    continue
 
                 if square == white_serpent:
                     new_boards.extend(move_serpent(board, i, j, square))
@@ -937,6 +971,9 @@ def generate_boards(board):
 
                 elif square == white_golf_cart:
                     new_boards.extend(move_golf_cart(board, i, j, square))
+                
+                elif square == white_beekeeper:
+                    new_boards.extend(move_beekeeper(board, i, j, square))
                 
                 elif square == white_king:
                     new_boards.extend(move_king(board, i, j, square))
@@ -961,6 +998,9 @@ def generate_boards(board):
         for i, row in enumerate(board.board):
             for j, square in enumerate(row):
 
+                if is_paralyzed(board, i, j, square) == True:
+                    continue
+
                 if square == black_serpent:
                     new_boards.extend(move_serpent(board, i, j, square))
 
@@ -979,6 +1019,9 @@ def generate_boards(board):
                 elif square == black_golf_cart:
                     new_boards.extend(move_golf_cart(board, i, j, square))
                 
+                elif square == black_beekeeper:
+                    new_boards.extend(move_beekeeper(board, i, j, square))
+
                 elif square == black_king:
                     new_boards.extend(move_king(board, i ,j, square))
                 
@@ -1066,3 +1109,4 @@ if __name__ == "__main__":
 ## TODO: does gorilla push something into the bee swarm
 ## TODO: potentially test boundaries more, I don't want the program to crash
 ## TODO: can't fing onto king, what about king with jetpack?
+## TODO: catapult can't fling when paralyzed... going to have to check what else works/doesn't work when paralyzed
