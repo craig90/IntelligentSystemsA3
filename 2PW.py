@@ -220,7 +220,7 @@ def can_capture(board, y, x, piece):
 
     
 """
-TODO: need to add someting for jetpack
+
 """
 def is_occupied(board, y, x):
     
@@ -230,6 +230,27 @@ def is_occupied(board, y, x):
     
     return True
 
+def is_swarmed(board, y, x, piece):
+
+    if piece in white_pieces:
+        adj_pieces = get_eight_square_pieces(board, y, x)
+        
+        # print(piece, y, x)
+        for adj in adj_pieces:
+            # print (adj[0], adj[1], adj[2])
+            if adj[0] == black_beekeeper:
+                # print(f"{piece} cannot move to {y} {x} because it is part of swarm")
+                return True
+
+    elif piece in black_pieces:
+        adj_pieces = get_eight_square_pieces(board, y, x)
+        
+        for adj in adj_pieces:
+            if adj[0] == white_beekeeper:
+                # print(f"{piece} cannot move to {y} {x} because it is part of swarm")
+                return True
+    
+    return False
 
 """
 Refills an empty space with empty/transporter/or jetpack
@@ -306,6 +327,9 @@ def move_serpent(board, y, x, piece):
         new_y = move[0]
         new_x = move[1]
         
+        if is_swarmed(board, new_y, new_x, piece) == True:
+            continue
+
         if is_occupied(board.board, new_y, new_x) == False:
             
             new_board = new_board_creation(board, y, x, new_y, new_x, piece)
@@ -374,8 +398,8 @@ def move_serpent(board, y, x, piece):
 
 
 """
-This is for king, joey, and old woman since they share the same logic
-Might work for beekeeper too. I need to check
+This is for king, joey, and old woman and beekeeper since they share the 
+same move and capture logic
 """
 def moves_and_captures_like_king(board, y, x, piece):
 
@@ -386,6 +410,9 @@ def moves_and_captures_like_king(board, y, x, piece):
         new_y = move[0]
         new_x = move[1]
     
+        if is_swarmed(board, new_y, new_x, piece) == True:
+            continue
+
         if is_occupied(board.board, new_y, new_x) == False:
             # print(f"{piece} can move to {new_y}, {new_x}")
             new_boards.append(new_board_creation(board, y, x, new_y, new_x, piece))
@@ -420,22 +447,22 @@ def move_pawn(board, y, x, piece):
 
         ## can move two spaces from starting position
         if y == 1:
-            if is_occupied(b, y+1, x) == False and is_occupied(b, y+2, x) == False:
+            if is_occupied(b, y+1, x) == False and is_occupied(b, y+2, x) == False and is_swarmed(board, y+2, x, piece) == False:
                 new_boards.append(new_board_creation(board, y, x, y+2, x, piece))
         
         if in_bounds(y+1, x):
-            if is_occupied(b, y+1, x) == False:
+            if is_occupied(b, y+1, x) == False and is_swarmed(board, y+1, x, piece) == False:
                 new_boards.append(new_board_creation(board, y, x, y+1, x, piece))
 
         # check if it can capture something to the right
         if in_bounds(y+1, x+1):
-            if can_capture(b, y+1, x+1, piece) == True:
+            if is_swarmed(board, y+1, x+1, piece) == False and can_capture(b, y+1, x+1, piece) == True:
                 new_boards.append(new_board_creation(board, y, x, y+1, x+1, piece))
                 # print(f"Pawn is capturing {b[y+1][x+1]}")
         
         # check if it can capture something to the left
         if in_bounds(y+1, x-1):
-            if can_capture(b, y+1, x-1, piece) == True:
+            if  is_swarmed(board, y+1, x-1, piece) == False and can_capture(b, y+1, x-1, piece) == True:
                 new_boards.append(new_board_creation(board, y, x, y+1, x-1, piece))
                 # print(f"Pawn is capturing {b[y+1][x-1]}")
 
@@ -443,21 +470,21 @@ def move_pawn(board, y, x, piece):
 
         ## can move two spaces from starting position
         if y == 9:
-            if is_occupied(b, y-2, x) == False and is_occupied(b, y-2, x) == False:
+            if is_occupied(b, y-2, x) == False and is_occupied(b, y-2, x) == False and is_swarmed(board, y-2, x, piece) == False:
                 new_boards.append(new_board_creation(board, y, x, y-2, x, piece))
 
         if in_bounds(y-1, x):
-            if is_occupied(b, y-1, x) == False:
+            if is_occupied(b, y-1, x) == False and is_swarmed(board, y-1, x, piece) == False:
                 new_boards.append(new_board_creation(board, y, x, y-1, x, piece))
 
         # check if it can capture something to the right
         if in_bounds(y-1, x+1):
-            if can_capture(b, y-1, x+1, piece) == True:
+            if is_swarmed(board, y-1, x+1, piece) == False and can_capture(b, y-1, x+1, piece) == True:
                 new_boards.append(new_board_creation(board, y, x, y-1, x+1, piece))
 
         # check if it can capture something to the left
         if in_bounds(y-1, x-1):
-            if can_capture(b, y-1, x-1, piece) == True:
+            if is_swarmed(board, y-1, x-1, piece) == False and can_capture(b, y-1, x-1, piece) == True:
                 new_boards.append(new_board_creation(board, y, x, y-1, x-1, piece))
 
 
@@ -472,6 +499,9 @@ def move_pawn(board, y, x, piece):
             if new_board.board[10][i] == white_pawn:
                 new_board.board[10][i] = white_time_machine
                 # print("\nConverting white pawn to time machine\n")
+
+    # for board in new_boards:
+        # print (board)
 
     return new_boards
 
@@ -550,10 +580,10 @@ def move_catapult(board, y, x, piece):
         obj_y = move[0]
         obj_x = move[1]
 
-        if is_occupied(board.board, move[0], move[1]) == False:
+        if is_occupied(board.board, move[0], move[1]) == False and is_swarmed(board, move[0], move[1], piece) == False:
             # print(f"{piece} can move to {obj_y}, {obj_x}")
             new_boards.append(new_board_creation(board, y, x, move[0], move[1], piece))
-        else:
+        elif is_occupied(board.board, move[0], move[1]) == True:
             if piece == white_catapult and board.board[obj_y][obj_x] in flingable_white:
                 # print(f"{piece} can fling {board.board[obj_y][obj_x]}")
                 new_boards.extend(fling_logic(board, y, x, board.board[obj_y][obj_x], obj_y, obj_x))
@@ -579,6 +609,9 @@ def move_gorilla(board, y, x, piece):
 
         new_y = move[0]
         new_x = move[1]
+
+        if is_swarmed(board, new_y, new_x, piece) == True:
+            continue
 
         if is_occupied(board.board, new_y, new_x) == False:
             # print("Move gorilla to ", new_y, new_x)
@@ -767,14 +800,20 @@ def moves_like_bishop(board, y, x, square):
             ## not occupied generate move to this spot
             if is_occupied(board.board, move_y, move_x) == False:
                 # print(f"{square} can move to:", move_y, move_x)
-                new_boards.append(new_board_creation(board, y, x, move_y, move_x, square))
-            
-            ## occupied see if it's capturable
-            else:
-                if can_capture(board.board, move_y, move_x, square) == True:
+                if is_swarmed(board, move_y, move_x, square) == False:
                     new_boards.append(new_board_creation(board, y, x, move_y, move_x, square))
+
+            ## occupied see if it's capturable
+            elif can_capture(board.board, move_y, move_x, square) == True:
+                new_boards.append(new_board_creation(board, y, x, move_y, move_x, square))
+                break # since we can't keep taking in a row
+
+            else: 
                 break
     
+    # for board in new_boards:
+        # print(board)
+
     return new_boards
 
 
@@ -811,6 +850,9 @@ def move_knight(board, y, x, piece):
         new_y = move_in_bounds[0]
         new_x = move_in_bounds[1]
         
+        if is_swarmed(board, new_y, new_x, piece) == True:
+            continue
+        
         ## check if the spot is unoccupied
         if is_occupied(board.board, new_y, new_x) == False:
             # print(f"Knight can move to {new_y}, {new_x}")
@@ -819,6 +861,9 @@ def move_knight(board, y, x, piece):
         ## otherwise see if something capturable resides there
         elif can_capture(board.board, new_y, new_x, piece) == True:
             new_boards.append(new_board_creation(board, y, x, new_y, new_x, piece))
+
+    # for board in new_boards:
+        # print(board)
 
     return new_boards
 
@@ -843,7 +888,8 @@ def move_rook(board, y, x, piece):
             ## not occupied generate move to this spot
             if is_occupied(board.board, move_y, move_x) == False:
                 # print(f"{piece} can move to:", move_y, move_x)
-                new_boards.append(new_board_creation(board, y, x, move_y, move_x, piece))
+                if is_swarmed(board, move_y, move_x, piece) == False:
+                    new_boards.append(new_board_creation(board, y, x, move_y, move_x, piece))
             
             ## occupied see if it's capturable
             else:
@@ -851,6 +897,9 @@ def move_rook(board, y, x, piece):
                     new_boards.append(new_board_creation(board, y, x, move_y, move_x, piece))
                 break
     
+    # for board in new_boards:
+        # print(board)
+
     return new_boards
 
 
@@ -1106,7 +1155,6 @@ if __name__ == "__main__":
 ## TODO: remember to add serpent poisons when they enter serpent radious
 ## TODO: confirm if there is a gorilla there that it doesn't push
 ## double check gorilla logic in general
-## TODO: does gorilla push something into the bee swarm
+## TODO: does gorilla push something into the bee swarm.. can gorilla be paralyzed - yes i believe so
 ## TODO: potentially test boundaries more, I don't want the program to crash
-## TODO: can't fing onto king, what about king with jetpack?
-## TODO: catapult can't fling when paralyzed... going to have to check what else works/doesn't work when paralyzed
+## TODO: can't fling onto king, what about king with jetpack?
