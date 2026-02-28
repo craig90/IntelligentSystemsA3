@@ -989,6 +989,63 @@ def is_paralyzed(board, y, x, piece):
     return False
 
 
+"""
+left, down-right, left, up-right
+    
+"""
+def move_pieces_on_transporters(board):
+
+    print("\n")
+    print(board)
+
+    row_3_column_9 = board.board[3][9]
+    row_7_column_1 = board.board[7][1]
+    row_7_column_9 = board.board[7][9]
+    row_3_column_1 = board.board[3][1]
+
+    refill_3_9 = True
+    refill_7_1 = True
+    refill_7_9 = True
+    refill_3_1 = True
+
+    if (row_3_column_9 != transporter):
+        board.board[3][1] = row_3_column_9
+        refill_3_1 = False
+    
+    if (row_7_column_1 != transporter):
+        board.board[3][9] = row_7_column_1
+        refill_3_9 = False
+    
+    if (row_7_column_9 != transporter):
+        board.board[7][1] = row_7_column_9
+        refill_7_1 = False
+    
+    if (row_3_column_1 != transporter):
+        board.board[7][9] = row_3_column_1
+        refill_7_9 = False
+
+    if refill_3_9 == True:
+        refill_empty_space(board, 3, 9)
+
+    if refill_7_1 == True:
+        refill_empty_space(board, 7, 1)
+
+    if refill_7_9 == True:
+        refill_empty_space(board, 7, 9)
+
+    if refill_3_1 == True:
+        refill_empty_space(board, 3, 1)
+
+    print(board)
+    
+
+def after_effects(board):
+
+    # pawn_golf_cart_trigger()
+    # time_machine_golf_cart_trigger()    
+    move_pieces_on_transporters(board)
+    # exlode_print_joey()
+
 def generate_boards(board):
 
     new_boards = []
@@ -1041,8 +1098,7 @@ def generate_boards(board):
 
                 elif square == white_rook:
                     new_boards.extend(move_rook(board, i, j, square))
-
-
+                
     elif board.player_move == black:
         for i, row in enumerate(board.board):
             for j, square in enumerate(row):
@@ -1089,7 +1145,8 @@ def generate_boards(board):
                 elif square == black_rook:
                     new_boards.extend(move_rook(board, i, j, square))
 
-                
+    for new_board in new_boards:
+        after_effects(new_board)         
 
     # for board in new_boards:
         # print(str(board))
