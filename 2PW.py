@@ -744,6 +744,34 @@ def get_diagonal_moves(y, x):
     # print(possible_moves)
     return possible_moves
 
+def get_horizontal_down_moves(y, x):
+
+    move_list = []
+
+    for i in range(1, 11):
+
+        new_y = y + i
+        if in_bounds(new_y, x):
+            move_list.append((new_y, x))
+        else:
+            break
+    
+    return move_list
+
+def get_horizontal_up_moves(y, x):
+
+    move_list = []
+    
+    for i in range(1, 11):
+        
+        new_y = y - i
+        if in_bounds(new_y, x):
+            move_list.append((new_y, x))
+        else:
+            break
+    
+    return move_list
+
 """
 Returns a list of list containing each directions horizontal moves
 """
@@ -989,9 +1017,73 @@ def is_paralyzed(board, y, x, piece):
     return False
 
 
-"""
-left, down-right, left, up-right
+def pawn_golf_cart_trigger(board):
+
+    charged_carts = True
+    white_pos = (-1,-1)
+    black_pos = (-1,-1)
+
+    for i, square in enumerate(board.board[5]):
+        if square == white_pawn or square == black_pawn:
+            charged_carts = True
+            # print("Charge the golf carts")
+
+    if charged_carts == False:
+        return
+
+    white_cart_moves = []
+    black_cart_moves = []
+    for i, row in enumerate(board.board):
+        for j, square in enumerate(row):
+            if square == white_golf_cart:
+                if i < 5:
+                    white_cart_moves = get_horizontal_down_moves(i,j)
+                    white_pos = (i,j)
+                if i > 5:
+                    white_cart_moves = get_horizontal_up_moves(i,j)
+                    white_pos = (i,j)
+
+            if square == black_golf_cart:
+                if i > 5:
+                    black_cart_moves = get_horizontal_up_moves(i,j)
+                    black_pos = (i,j)
+                if i < 5:
+                    black_cart_moves = get_horizontal_down_moves(i,j)
+                    black_pos = (i,j)
+
+    # print(white_cart_moves)
+    # print(black_cart_moves)
+    final_white_y = -1
+    final_black_y = -1
     
+    for i, square in enumerate(white_cart_moves):
+        refill_empty_space(board, square[0], square[1])
+        final_white_y = square[0]
+
+    # safety checks
+    if white_pos[0] != -1 and white_pos[1] != -1 and final_white_y != -1:
+        refill_empty_space(board, white_pos[0], white_pos[1])
+        board.board[final_white_y][white_pos[1]] = white_golf_cart
+
+    for i, square in enumerate(black_cart_moves):
+        refill_empty_space(board, square[0], square[1])
+        final_black_y = square[0]
+    
+    # safety checks
+    if black_pos[0] != -1 and black_pos[1] != -1 and final_black_y != -1:
+        refill_empty_space(board, black_pos[0], black_pos[1])
+        board.board[final_black_y][black_pos[1]] = black_golf_cart
+
+    # if both are in the same row, draw over both
+    if (black_pos[1] != -1 and black_pos[1] == white_pos[1]):
+        refill_empty_space(board, final_black_y, black_pos[1])
+        refill_empty_space(board, final_white_y, white_pos[1])
+
+    return board
+
+
+"""
+They move (starting from top right) like: left, down-right, left, up-right
 """
 def move_pieces_on_transporters(board):
 
@@ -1092,7 +1184,7 @@ def explode_prince_joey(board):
 
 def after_effects(board):
 
-    # pawn_golf_cart_trigger()
+    pawn_golf_cart_trigger(board)
     # time_machine_golf_cart_trigger()    
     move_pieces_on_transporters(board)
     explode_prince_joey(board)
@@ -1196,8 +1288,8 @@ def generate_boards(board):
                 elif square == black_rook:
                     new_boards.extend(move_rook(board, i, j, square))
 
-    # for new_board in new_boards:
-        # after_effects(new_board)         
+    for new_board in new_boards:
+        after_effects(new_board)         
 
     # for board in new_boards:
         # print(str(board))
@@ -1207,14 +1299,15 @@ def generate_boards(board):
 def main():
 
     if len( sys.argv )!=2:
-        sys.exit( "Usage: python rushhour2.py puzzle.txt" );
+        sys.exit( "Usage: ./a3 < board.txt" );
         # TODO: update this for correct usage
 
     with open( sys.argv[1] ) as fp:
         board = Board( fp.read() );
 
-    generate_boards(board)
+    # generate_boards(board)
     # explode_prince_joey(board)
+    # pawn_golf_cart_trigger(board)
 
 
 if __name__ == "__main__":
@@ -1268,3 +1361,6 @@ if __name__ == "__main__":
 ## TODO: potentially test boundaries more, I don't want the program to crash
 ## TODO: can't fling onto king, what about king with jetpack?
 ## TODO: double check after effects outside of main loop
+## TODO: pawn position for after effect.. says 5 rows forward but also says middle row
+## TODO: can golf cart be outside of top or bottom row, how does it behave?
+## TODO: what do we do if it's in the middle row
