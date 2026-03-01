@@ -1,6 +1,5 @@
 import sys;
 import numpy as np;
-from enum import Enum
 
 num_files_lines = 15
 board_rows = 11
@@ -159,35 +158,17 @@ def create_board_string(player_to_move, data, num_one, num_two, num_three):
 
     return "\n".join(lines)
 
+
 class Board:
 
     def __init__(self, input_str):
-        
         self.player_move, self.board, self.int_one, self.int_two, self.int_three = parse_board_string(input_str)
-        # print(self.player_move)
-        # print(self.board)
-        # print(self.int_one)
-        # print(self.int_two)
-        # print(self.int_three)
-        # print(create_board_string(self.player_move, self.board, self.int_one, self.int_two, self.int_three))
-        
-        
-        # self.white_pieces = self.get_pieces()
-        # self.black_pieces = self.get_black_pieces()
-        # self.white = self.get_white()
-
     
     def __str__(self):
         return create_board_string(self.player_move, self.board, self.int_one, self.int_two, self.int_three)
     
     def get_white(self):
         return True
-
-# class Piece:
-
-    # letter
-    # x
-    # y
 
 
 def in_bounds(y, x):
@@ -1295,19 +1276,43 @@ def generate_boards(board):
         # print(str(board))
     print(len(new_boards))
 
+    return new_boards
+
+
+def write_boards_to_file(boards):
+
+    for i, board in enumerate(boards):
+
+        num_string = "000"
+        if i < 10:
+            num_string = "00" + str(i)
+        elif i < 100:
+            num_string = "0" + str(i)
+        else:
+            num_string = str(i)
+        
+        file_string = "board." + num_string
+        
+        with open(file_string, "w") as file:
+            file.writelines(str(board))
+        
+
+    # for board in boards:
+
+
 
 def main():
 
-    if len( sys.argv )!=2:
-        sys.exit( "Usage: ./a3 < board.txt" );
-        # TODO: update this for correct usage
+    data = sys.stdin.read()
+    board = Board(data)
 
-    with open( sys.argv[1] ) as fp:
-        board = Board( fp.read() );
-
-    # generate_boards(board)
     # explode_prince_joey(board)
     # pawn_golf_cart_trigger(board)
+    # print(board)
+
+    new_boards = generate_boards(board)
+    write_boards_to_file(new_boards)
+
 
 
 if __name__ == "__main__":
