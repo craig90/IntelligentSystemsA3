@@ -998,22 +998,16 @@ def is_paralyzed(board, y, x, piece):
     return False
 
 
-def pawn_golf_cart_trigger(board):
 
-    charged_carts = True
-    white_pos = (-1,-1)
-    black_pos = (-1,-1)
 
-    for i, square in enumerate(board.board[5]):
-        if square == white_pawn or square == black_pawn:
-            charged_carts = True
-            # print("Charge the golf carts")
-
-    if charged_carts == False:
-        return
-
+def move_carts(board, move_white, move_black):
+    
     white_cart_moves = []
     black_cart_moves = []
+
+    white_pos = (-1,-1)
+    black_pos = (-1,-1)
+    
     for i, row in enumerate(board.board):
         for j, square in enumerate(row):
             if square == white_golf_cart:
@@ -1037,30 +1031,63 @@ def pawn_golf_cart_trigger(board):
     final_white_y = -1
     final_black_y = -1
     
-    for i, square in enumerate(white_cart_moves):
-        refill_empty_space(board, square[0], square[1])
-        final_white_y = square[0]
+    if move_white == True:
+        for i, square in enumerate(white_cart_moves):
+            refill_empty_space(board, square[0], square[1])
+            final_white_y = square[0]
 
-    # safety checks
-    if white_pos[0] != -1 and white_pos[1] != -1 and final_white_y != -1:
-        refill_empty_space(board, white_pos[0], white_pos[1])
-        board.board[final_white_y][white_pos[1]] = white_golf_cart
+        # safety checks
+        if white_pos[0] != -1 and white_pos[1] != -1 and final_white_y != -1:
+            refill_empty_space(board, white_pos[0], white_pos[1])
+            board.board[final_white_y][white_pos[1]] = white_golf_cart
 
-    for i, square in enumerate(black_cart_moves):
-        refill_empty_space(board, square[0], square[1])
-        final_black_y = square[0]
+    if move_black == True:
+        for i, square in enumerate(black_cart_moves):
+            refill_empty_space(board, square[0], square[1])
+            final_black_y = square[0]
     
-    # safety checks
-    if black_pos[0] != -1 and black_pos[1] != -1 and final_black_y != -1:
-        refill_empty_space(board, black_pos[0], black_pos[1])
-        board.board[final_black_y][black_pos[1]] = black_golf_cart
+        # safety checks
+        if black_pos[0] != -1 and black_pos[1] != -1 and final_black_y != -1:
+            refill_empty_space(board, black_pos[0], black_pos[1])
+            board.board[final_black_y][black_pos[1]] = black_golf_cart
 
     # if both are in the same row, draw over both
-    if (black_pos[1] != -1 and black_pos[1] == white_pos[1]):
-        refill_empty_space(board, final_black_y, black_pos[1])
-        refill_empty_space(board, final_white_y, white_pos[1])
+    if move_white == True and move_black == True:
+        if (black_pos[1] != -1 and black_pos[1] == white_pos[1]):
+            refill_empty_space(board, final_black_y, black_pos[1])
+            refill_empty_space(board, final_white_y, white_pos[1])
 
-    return board
+
+
+def pawn_golf_cart_trigger(board):
+
+    charged_carts = False
+    # white_pos = (-1,-1)
+    # black_pos = (-1,-1)
+
+    for i, square in enumerate(board.board[5]):
+        if square == white_pawn or square == black_pawn:
+            charged_carts = True
+            # print("Charge the golf carts")
+            break
+
+    if charged_carts == True:
+        move_carts(board, True, True)
+
+
+def time_machine_cart_trigger(board):
+
+    white_cart_move = False
+    black_cart_move = False
+
+    for i, row in enumerate(board.board):
+        for j, square in enumerate(row):
+            if square == white_time_machine:
+                white_cart_move = True
+            if square == black_time_machine:
+                black_cart_move = True
+    
+    move_carts(board, white_cart_move, black_cart_move)
 
 
 """
@@ -1166,7 +1193,7 @@ def explode_prince_joey(board):
 def after_effects(board):
 
     pawn_golf_cart_trigger(board)
-    # time_machine_golf_cart_trigger()    
+    time_machine_cart_trigger(board)    
     move_pieces_on_transporters(board)
     explode_prince_joey(board)
 
@@ -1283,7 +1310,6 @@ def write_boards_to_file(boards):
 
     for i, board in enumerate(boards):
 
-        num_string = "000"
         if i < 10:
             num_string = "00" + str(i)
         elif i < 100:
@@ -1295,10 +1321,6 @@ def write_boards_to_file(boards):
         
         with open(file_string, "w") as file:
             file.writelines(str(board))
-        
-
-    # for board in boards:
-
 
 
 def main():
@@ -1306,13 +1328,14 @@ def main():
     data = sys.stdin.read()
     board = Board(data)
 
-    # explode_prince_joey(board)
-    # pawn_golf_cart_trigger(board)
-    # print(board)
-
     new_boards = generate_boards(board)
     write_boards_to_file(new_boards)
 
+    # print(board)
+    ## some test stuff to test after effects seperatly
+    # explode_prince_joey(board)
+    # pawn_golf_cart_trigger(board)
+    # time_machine_cart_trigger(board)
 
 
 if __name__ == "__main__":
