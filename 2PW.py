@@ -415,6 +415,20 @@ def move_old_woman(board, y, x, piece):
 
 
 """
+Grand empress moves like bishop, rook, and knight
+"""
+def move_grand_empress(board, y, x, piece):
+
+    new_boards = []
+
+    possible_moves = get_diagonal_moves(y, x)
+    possible_moves.extend(get_horizontal_moves(y, x))
+    possible_moves.extend(get_knight_moves(y, x))
+
+    return new_boards
+
+
+"""
 Pawns have their own seperate logic because they move and capture in different ways
 Not a lot of code can be shared with other pieces
 """
@@ -840,13 +854,18 @@ def move_king_with_jetpack(board, y, x, square):
     return moves_like_bishop(board, y, x, square)
 
 
+def get_knight_moves(y, x):
+
+    return [(y+2, x+1), (y+2, x-1), (y-2, x+1), (y-2, x-1), 
+            (y+1, x+2), (y+1, x-2), (y-1, x+2), (y-1, x-2)]
+
+
 """
 Calculates the knights possible moves
 """
 def move_knight(board, y, x, piece):
 
-    possible_moves = [(y+2, x+1), (y+2, x-1), (y-2, x+1), (y-2, x-1), 
-                      (y+1, x+2), (y+1, x-2), (y-1, x+2), (y-1, x-2)]
+    possible_moves = get_knight_moves(y, x)
     
     new_boards = []
     moves_in_bounds = []
@@ -1172,14 +1191,14 @@ def explode_prince_joey(board):
                 if board.board[i][j] in white_pieces or board.board[i][j] in black_pieces:
                     black_row_count +=1
         
-    if white_row_count % 5 == 0:
+    if white_row_count != 0 and white_row_count % 5 == 0:
         # print("White prince joey explodes")
         adj_coords = get_eight_square(w_j_y, w_j_x)
         for adj in adj_coords:
             refill_empty_space(board, adj[0], adj[1])
         refill_empty_space(board, w_j_y, w_j_x)
 
-    if black_row_count % 5 == 0:
+    if black_row_count != 0 and black_row_count % 5 == 0:
         # print("Black prince joey explodes")
         adj_coords = get_eight_square(b_j_y, b_j_x)
         for adj in adj_coords:
@@ -1193,7 +1212,7 @@ def explode_prince_joey(board):
 def after_effects(board):
 
     pawn_golf_cart_trigger(board)
-    time_machine_cart_trigger(board)    
+    time_machine_cart_trigger(board)
     move_pieces_on_transporters(board)
     explode_prince_joey(board)
 
@@ -1216,6 +1235,9 @@ def generate_boards(board):
 
                 elif square == white_old_woman:
                     new_boards.extend(move_old_woman(board, i, j, square))
+                
+                elif square == white_grand_empress:
+                    new_boards.extend(move_grand_empress(board, i, j, square))
 
                 elif square == white_prince_joey:
                     new_boards.extend(move_prince_joey(board, i, j, square))
@@ -1263,6 +1285,9 @@ def generate_boards(board):
                 elif square == black_old_woman:
                     new_boards.extend(move_old_woman(board, i, j, square))
                 
+                elif square == black_grand_empress:
+                    new_boards.extend(move_grand_empress(board, i, j, square))
+
                 elif square == black_prince_joey:
                     new_boards.extend(move_prince_joey(board, i ,j, square))
 
@@ -1296,11 +1321,12 @@ def generate_boards(board):
                 elif square == black_rook:
                     new_boards.extend(move_rook(board, i, j, square))
 
+    # for board in new_boards:
+        # print(str(board))
+
     for new_board in new_boards:
         after_effects(new_board)         
 
-    # for board in new_boards:
-        # print(str(board))
     print(len(new_boards))
 
     return new_boards
@@ -1347,18 +1373,13 @@ if __name__ == "__main__":
 ## two prince joeys in the same row and the number is divisible by 5, both explode but 
 ## the board configuration must be saved
 
-## 
-# 1. joey can explode and affect starting sequence.. you have to move joey first or you 
-# automatically lose
-# Generate all the boards anyway even though most result in king dying
+##
 
 # 2. if something lands on teleporter, it will teleport at the end of each move until its 
 # manually moved off teleporter space, correct?
 # Otherwise we need to store more information 
 
 # 3. catapult swings over, correct? yes
-
-# 4. if something rests on a transporter do we just print out the piece, not the transporter as well
 
 # W vs B - capital letter = White - small letter = Black
 
@@ -1373,16 +1394,9 @@ if __name__ == "__main__":
 
 # also can use #!/pathtopyhton/python3
 
-## read from standard in so you don't have to use a file
-
-# move into poison area allowed or not? calculate poisoned things as after effect or immediately?
-
-# does jetpack get removed once equipped? - no both can become kings with jetpacks
-
-# bishop and rook moves will have to be adjusted for beekeeper, I don't think this will affect anything that
-# moves like a king
-
+## TODO: move into poison area allowed or not? calculate poisoned things as after effect or immediately?
 ## TODO: remember to add serpent poisons when they enter serpent radious
+## TODO: is old woman adj only or adj and not in serpents radious
 ## TODO: confirm if there is a gorilla there that it doesn't push
 ## double check gorilla logic in general
 ## TODO: does gorilla push something into the bee swarm.. can gorilla be paralyzed - yes i believe so
@@ -1392,3 +1406,5 @@ if __name__ == "__main__":
 ## TODO: pawn position for after effect.. says 5 rows forward but also says middle row
 ## TODO: can golf cart be outside of top or bottom row, how does it behave?
 ## TODO: what do we do if it's in the middle row
+
+## TODO: golf cart is not moving properly left and right
