@@ -315,31 +315,31 @@ def check_for_adj_old_woman_simplified(board, piece_y, piece_x, serpent):
 """
 function for checking if eight square of a certain sqaure is poisoned
 """
-def remove_poison_eight_square(board, y, x, piece):
+# def remove_poison_eight_square(board, y, x, piece):
 
-    pieces = get_eight_square_pieces(board, y, x)
+#     pieces = get_eight_square_pieces(board, y, x)
 
-    if piece == white_grand_empress or piece == white_serpent:
+#     if piece == white_grand_empress or piece == white_serpent:
 
-        for _piece in pieces:
+#         for _piece in pieces:
                         
-            _piece_type = _piece[0]
-            _piece_y = _piece[1]
-            _piece_x = _piece[2]
+#             _piece_type = _piece[0]
+#             _piece_y = _piece[1]
+#             _piece_x = _piece[2]
             
-            if _piece_type in poisonable_black:
-                refill_empty_space(board, _piece_y, _piece_x)
+#             if _piece_type in poisonable_black:
+#                 refill_empty_space(board, _piece_y, _piece_x)
     
-    if piece == black_grand_empress or piece == black_serpent:
+#     if piece == black_grand_empress or piece == black_serpent:
 
-        for _piece in pieces:
+#         for _piece in pieces:
                         
-            _piece_type = _piece[0]
-            _piece_y = _piece[1]
-            _piece_x = _piece[2]
+#             _piece_type = _piece[0]
+#             _piece_y = _piece[1]
+#             _piece_x = _piece[2]
             
-            if _piece_type in poisonable_white:
-                refill_empty_space(board, _piece_y, _piece_x)
+#             if _piece_type in poisonable_white:
+#                 refill_empty_space(board, _piece_y, _piece_x)
 
 
 """
@@ -457,10 +457,10 @@ def move_old_woman(board, y, x, piece):
     return (moves_and_captures_like_king(board, y, x, piece))
 
 
-def create_board_and_poison(board, y, x, move_y, move_x, piece):
-    new_board = new_board_creation(board, y, x, move_y, move_x, piece)
-    remove_poison_eight_square(new_board, move_y, move_x, piece)
-    return new_board
+# def create_board_and_poison(board, y, x, move_y, move_x, piece):
+#     new_board = new_board_creation(board, y, x, move_y, move_x, piece)
+#     remove_poison_eight_square(new_board, move_y, move_x, piece)
+#     return new_board
 
 
 """
@@ -474,6 +474,9 @@ def poison_function(board):
 
     convert_white_old_woman = False
     convert_black_old_woman = False
+
+    white_serpent_location = (-1,-1)
+    black_serpent_location = (-1,-1)
 
     for i, row in enumerate(board.board):
         for j, piece in enumerate(row):
@@ -490,6 +493,7 @@ def poison_function(board):
                         if piece == white_serpent:
                             if check_for_adj_old_woman_simplified(board, _piece_y, _piece_x, piece):
                                 convert_black_old_woman = True
+                                white_serpent_location = (i,j)
                           
                         
     
@@ -508,6 +512,7 @@ def poison_function(board):
                         if piece == black_serpent:
                             if check_for_adj_old_woman_simplified(board, _piece_y, _piece_x, piece):
                                 convert_white_old_woman = True
+                                black_serpent_location = (i,j)
 
     for square in black_to_remove:
         refill_empty_space(board, square[0], square[1])
@@ -519,11 +524,22 @@ def poison_function(board):
         for j, square in enumerate(row):
             if square == white_old_woman and convert_white_old_woman == True:
                 board.board[i][j] = white_grand_empress
+                
+                # when old woman is converted the serpent is captured
+                b_s_y = black_serpent_location[0]
+                b_s_x = black_serpent_location[1]
+                if b_s_y != -1 and b_s_x != -1:
+                    refill_empty_space(board, b_s_y, b_s_x)
                 # print("convert white old woman to grand empress")
             if square == black_old_woman and convert_black_old_woman == True:
                 # print("converting black old woman to grand empress")
                 board.board[i][j] = black_grand_empress
 
+                # when the old woman is converted, the serpent is captured
+                w_s_y = white_serpent_location[0]
+                w_s_x = white_serpent_location[1]
+                if w_s_y != -1 and w_s_x != -1:
+                    refill_empty_space(board, w_s_y, w_s_x)
 
 """
 Grand empress moves like bishop, rook, and knight
