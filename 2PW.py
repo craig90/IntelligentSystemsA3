@@ -80,12 +80,12 @@ flingable_black = {black_serpent, black_old_woman, black_grand_empress, black_pr
 
 fling_onto_white = {white_serpent, white_old_woman, white_grand_empress, white_prince_joey, 
                 white_catapult, white_golf_cart, white_time_machine,
-                white_beekeeper, white_king_with_jet, white_pawn,
+                white_beekeeper, white_pawn,
                 white_bishop, white_knight, white_rook}
 
 fling_onto_black = {black_serpent, black_old_woman, black_grand_empress, black_prince_joey, 
                 black_catapult, black_golf_cart,
-                black_beekeeper, black_king_with_jet, black_pawn,
+                black_beekeeper, black_pawn,
                 black_bishop, black_knight, black_rook}
 
 poisonable_white = {white_serpent, white_old_woman, white_grand_empress, white_prince_joey, 
@@ -187,12 +187,12 @@ def can_capture(board, y, x, piece):
 
     if piece in white_pieces:
         if occupied_piece in capturable_black:
-            print(f"{piece} can capture {occupied_piece} at {y},{x}")
+            # print(f"{piece} can capture {occupied_piece} at {y},{x}")
             return True
 
     elif piece in black_pieces:
         if occupied_piece in capturable_white:
-            print(f"{piece} can capture {occupied_piece} at {y},{x}")
+            # print(f"{piece} can capture {occupied_piece} at {y},{x}")
             return True
     else:
         print("Error")
@@ -304,10 +304,10 @@ def check_for_adj_old_woman_simplified(board, piece_y, piece_x, serpent):
 
     for piece in piece_eight_square:
         if serpent == black_serpent and board.board[piece[0]][piece[1]] == white_old_woman:
-            # print("Convert white old woman to grand empress")
+            print("Convert white old woman to grand empress")
             return True
         elif serpent == white_serpent and board.board[piece[0]][piece[1]] == black_old_woman:
-            # print("Convert black old woman to grand empress")
+            print("Convert black old woman to grand empress")
             return True
 
     return False
@@ -1534,41 +1534,8 @@ def main():
 if __name__ == "__main__":
     main()
 
+## TODO: test poison a bit more and empress promotion
 
-
-
-## two prince joeys in the same row and the number is divisible by 5, both explode but 
-## the board configuration must be saved
-
-##
-
-# 2. if something lands on teleporter, it will teleport at the end of each move until its 
-# manually moved off teleporter space, correct?
-# Otherwise we need to store more information 
-
-# 3. catapult swings over, correct? yes
-
-# W vs B - capital letter = White - small letter = Black
-
-# from lecture
-# TODO:
-# ./a3 < board.txt
-
-##
-# need executable
-# make bash script
-# bash script can include python3 programName
-
-# also can use #!/pathtopyhton/python3
-
-## TODO: move into poison area allowed or not? calculate poisoned things as after effect or immediately?
-## TODO: remember to add serpent poisons when they enter serpent radious
-## TODO: is old woman adj only or adj and not in serpents radious
-## TODO: confirm if there is a gorilla there that it doesn't push
-## TODO: does gorilla push something into the bee swarm.. can gorilla be paralyzed - yes i believe so
-## TODO: potentially test boundaries more, I don't want the program to crash
-## TODO: can't fling onto king, what about king with jetpack?
-## TODO: double check after effects outside of main loop
-## TODO: pawn position for after effect.. says 5 rows forward but also says middle row
-## TODO: can golf cart be outside of top or bottom row, how does it behave?
-## TODO: what do we do if it's in the middle row
+## TODO: use min/max for part 4
+## write heuristic that gives a negative value if in a row with 10 other pieces or 5
+## give it a value of -10 for example
