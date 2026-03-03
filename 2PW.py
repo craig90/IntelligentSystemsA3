@@ -296,6 +296,36 @@ def check_for_adj_old_woman(board, piece_y, piece_x, serpent, serpent_y, serpent
         return old_woman_to_grand_empress(board, white_old_woman, piece_adj_not_in_serp_adj)
 
 """
+function for checking if eight square of a certain sqaure is poisoned
+"""
+def remove_poison_eight_square(board, y, x, piece):
+
+    pieces = get_eight_square_pieces(board, y, x)
+
+    if piece == white_grand_empress or piece == white_serpent:
+
+        for _piece in pieces:
+                        
+            _piece_type = _piece[0]
+            _piece_y = _piece[1]
+            _piece_x = _piece[2]
+            
+            if _piece_type in poisonable_black:
+                refill_empty_space(board, _piece_y, _piece_x)
+    
+    if piece == black_grand_empress or piece == black_serpent:
+
+        for _piece in pieces:
+                        
+            _piece_type = _piece[0]
+            _piece_y = _piece[1]
+            _piece_x = _piece[2]
+            
+            if _piece_type in poisonable_white:
+                refill_empty_space(board, _piece_y, _piece_x)
+
+
+"""
 Serpent moves, poisoning and creation of grand empress
 """
 def move_serpent(board, y, x, piece):
@@ -414,6 +444,11 @@ def move_old_woman(board, y, x, piece):
     return (moves_and_captures_like_king(board, y, x, piece))
 
 
+def create_board_and_poison(board, y, x, move_y, move_x, piece):
+    new_board = new_board_creation(board, y, x, move_y, move_x, piece)
+    remove_poison_eight_square(new_board, move_y, move_x, piece)
+    return new_board
+
 """
 Grand empress moves like bishop, rook, and knight
 """
@@ -421,9 +456,54 @@ def move_grand_empress(board, y, x, piece):
 
     new_boards = []
 
-    possible_moves = get_diagonal_moves(y, x)
-    possible_moves.extend(get_horizontal_moves(y, x))
-    possible_moves.extend(get_knight_moves(y, x))
+    diagonal_moves = get_diagonal_moves(y, x)
+    horizontal_moves = get_horizontal_moves(y, x)
+    knight_like_moves = get_knight_moves(y, x)
+
+    for direction in diagonal_moves:
+        for move in direction:
+        
+            move_y = move[0]
+            move_x = move[1]
+            if is_occupied(board.board, move_y, move_x) == False:
+                if is_swarmed(board, move_y, move_x, piece) == False:
+                    # print(f"Move empress to : {move_y} {move_x}")
+                    new_boards.append(create_board_and_poison(board, y, x, move_y, move_x, piece))
+                    
+            else:
+                if can_capture(board.board, move_y, move_x, piece) == True:
+                    new_boards.append(create_board_and_poison(board, y, x, move_y, move_x, piece))
+                break
+    
+    for direction in horizontal_moves:
+        for move in direction:
+
+            move_y = move[0]
+            move_x = move[1]
+
+            if is_occupied(board.board, move_y, move_x) == False :
+                if is_swarmed(board, move_y, move_x, piece) == False:
+                    # print(f"Move empress to : {move_y} {move_x}")
+                    new_boards.append(create_board_and_poison(board, y, x, move_y, move_x, piece))
+            else:
+                if can_capture(board.board, move_y, move_x, piece) == True:
+                    new_boards.append(create_board_and_poison(board, y, x, move_y, move_x, piece))
+                break
+    
+    
+    for move in knight_like_moves:
+
+        move_y = move[0]
+        move_x = move[1]
+
+        if is_occupied(board.board, move_y, move_x) == False and is_swarmed(board, move_y, move_x, piece) == False:
+            # print(f"Move empress to : {move_y} {move_x}")
+            new_boards.append(create_board_and_poison(board, y, x, move_y, move_x, piece))
+        elif can_capture(board.board, move_y, move_x, piece) == True:
+            new_boards.append(create_board_and_poison(board, y, x, move_y, move_x, piece))
+
+    # for board in new_boards:
+        # print (board)
 
     return new_boards
 
@@ -1398,7 +1478,6 @@ if __name__ == "__main__":
 ## TODO: remember to add serpent poisons when they enter serpent radious
 ## TODO: is old woman adj only or adj and not in serpents radious
 ## TODO: confirm if there is a gorilla there that it doesn't push
-## double check gorilla logic in general
 ## TODO: does gorilla push something into the bee swarm.. can gorilla be paralyzed - yes i believe so
 ## TODO: potentially test boundaries more, I don't want the program to crash
 ## TODO: can't fling onto king, what about king with jetpack?
@@ -1406,5 +1485,3 @@ if __name__ == "__main__":
 ## TODO: pawn position for after effect.. says 5 rows forward but also says middle row
 ## TODO: can golf cart be outside of top or bottom row, how does it behave?
 ## TODO: what do we do if it's in the middle row
-
-## TODO: golf cart is not moving properly left and right
