@@ -449,6 +449,47 @@ def create_board_and_poison(board, y, x, move_y, move_x, piece):
     remove_poison_eight_square(new_board, move_y, move_x, piece)
     return new_board
 
+
+def poison_function(board):
+
+    black_to_remove = []
+    white_to_remove = []
+
+    for i, row in enumerate(board.board):
+        for j, piece in enumerate(row):
+            if piece == white_serpent or piece == white_grand_empress:
+                
+                _pieces = get_eight_square_pieces(board, i, j)
+                for _piece in _pieces:
+                    _piece_type = _piece[0]
+                    _piece_y = _piece[1]
+                    _piece_x = _piece[2]
+            
+                    if _piece_type in poisonable_black:
+                        black_to_remove.append((_piece_y, _piece_x))
+    
+    for i, row in enumerate(board.board):
+        for j, piece in enumerate(row):
+            if piece == black_serpent or piece == black_grand_empress:
+
+                _pieces = get_eight_square_pieces(board, i, j)
+                for _piece in _pieces:
+                    _piece_type = _piece[0]
+                    _piece_y = _piece[1]
+                    _piece_x = _piece[2]
+            
+                    if _piece_type in poisonable_white:
+                        white_to_remove.append((_piece_y, _piece_x))
+
+    for square in black_to_remove:
+        refill_empty_space(board, square[0], square[1])
+    
+    for square in white_to_remove:
+        refill_empty_space(board, square[0], square[1])
+
+    
+
+
 """
 Grand empress moves like bishop, rook, and knight
 """
@@ -468,11 +509,10 @@ def move_grand_empress(board, y, x, piece):
             if is_occupied(board.board, move_y, move_x) == False:
                 if is_swarmed(board, move_y, move_x, piece) == False:
                     # print(f"Move empress to : {move_y} {move_x}")
-                    new_boards.append(create_board_and_poison(board, y, x, move_y, move_x, piece))
-                    
+                    new_boards.append(new_board_creation(board, y, x, move_y, move_x, piece))
             else:
                 if can_capture(board.board, move_y, move_x, piece) == True:
-                    new_boards.append(create_board_and_poison(board, y, x, move_y, move_x, piece))
+                    new_boards.append(new_board_creation(board, y, x, move_y, move_x, piece))
                 break
     
     for direction in horizontal_moves:
@@ -484,10 +524,10 @@ def move_grand_empress(board, y, x, piece):
             if is_occupied(board.board, move_y, move_x) == False :
                 if is_swarmed(board, move_y, move_x, piece) == False:
                     # print(f"Move empress to : {move_y} {move_x}")
-                    new_boards.append(create_board_and_poison(board, y, x, move_y, move_x, piece))
+                    new_boards.append(new_board_creation(board, y, x, move_y, move_x, piece))
             else:
                 if can_capture(board.board, move_y, move_x, piece) == True:
-                    new_boards.append(create_board_and_poison(board, y, x, move_y, move_x, piece))
+                    new_boards.append(new_board_creation(board, y, x, move_y, move_x, piece))
                 break
     
     
@@ -498,9 +538,9 @@ def move_grand_empress(board, y, x, piece):
 
         if is_occupied(board.board, move_y, move_x) == False and is_swarmed(board, move_y, move_x, piece) == False:
             # print(f"Move empress to : {move_y} {move_x}")
-            new_boards.append(create_board_and_poison(board, y, x, move_y, move_x, piece))
+            new_boards.append(new_board_creation(board, y, x, move_y, move_x, piece))
         elif can_capture(board.board, move_y, move_x, piece) == True:
-            new_boards.append(create_board_and_poison(board, y, x, move_y, move_x, piece))
+            new_boards.append(new_board_creation(board, y, x, move_y, move_x, piece))
 
     # for board in new_boards:
         # print (board)
@@ -936,9 +976,16 @@ def move_king_with_jetpack(board, y, x, square):
 
 def get_knight_moves(y, x):
 
-    return [(y+2, x+1), (y+2, x-1), (y-2, x+1), (y-2, x-1), 
+    moves = []
+    
+    potential_moves = [(y+2, x+1), (y+2, x-1), (y-2, x+1), (y-2, x-1), 
             (y+1, x+2), (y+1, x-2), (y-1, x+2), (y-1, x-2)]
 
+    for move in potential_moves:
+        if in_bounds(move[0], move[1]):
+            moves.append(move)
+
+    return moves
 
 """
 Calculates the knights possible moves
@@ -1403,6 +1450,9 @@ def generate_boards(board):
 
     # for board in new_boards:
         # print(str(board))
+
+    for board in new_boards:
+        poison_function(board)
 
     for new_board in new_boards:
         after_effects(new_board)         
