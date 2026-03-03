@@ -304,10 +304,10 @@ def check_for_adj_old_woman_simplified(board, piece_y, piece_x, serpent):
 
     for piece in piece_eight_square:
         if serpent == black_serpent and board.board[piece[0]][piece[1]] == white_old_woman:
-            print("Convert white old woman to grand empress")
+            # print("Convert white old woman to grand empress")
             return True
         elif serpent == white_serpent and board.board[piece[0]][piece[1]] == black_old_woman:
-            print("Convert black old woman to grand empress")
+            # print("Convert black old woman to grand empress")
             return True
 
     return False
@@ -1494,7 +1494,7 @@ def generate_boards(board):
     for new_board in new_boards:
         after_effects(new_board)         
 
-    print(len(new_boards))
+    # print(len(new_boards))
 
     return new_boards
 
@@ -1534,8 +1534,3 @@ def main():
 if __name__ == "__main__":
     main()
 
-## TODO: test poison a bit more and empress promotion
-
-## TODO: use min/max for part 4
-## write heuristic that gives a negative value if in a row with 10 other pieces or 5
-## give it a value of -10 for example
