@@ -16,7 +16,9 @@
     0
     60000
     0
-  ✗ command failed.
+  Your program generated 13 boards,
+  including 13/13 correct boards.
+  Grade: 13/13
   ****************************************
   Test 2: CatapultFling
     Input board:
@@ -35,7 +37,9 @@
     0
     60000
     0
-  ✗ command failed.
+  Your program generated 23 boards,
+  including 23/23 correct boards.
+  Grade: 23/23
   ****************************************
   Test 3: CatapultFlingGorilla
     Input board:
@@ -54,7 +58,9 @@
     0
     60000
     0
-  ✗ command failed.
+  Your program generated 28 boards,
+  including 28/28 correct boards.
+  Grade: 28/28
   ****************************************
   Test 4: DoubleJoeyCouldExplode
     Input board:
@@ -73,7 +79,34 @@
     0
     60000
     0
-  ✗ command failed.
+  Your program generated 35 boards,
+  including 35/37 correct boards.
+  Your program missed the following boards:
+    .....K.....
+    .......J..G
+    ...Bj.....P
+    .*.....S.*.
+    ...........
+    .....#.....
+    ...........
+    .*.......*.
+    ...........
+    ...........
+    .....k.....
+
+    .....K.....
+    .......J..G
+    ...Bj.....P
+    .*......S*.
+    ...........
+    .....#.....
+    ...........
+    .*.......*.
+    ...........
+    ...........
+    .....k.....
+
+  Grade: 35/37
   ****************************************
   Test 5: Empty
     Input board:
@@ -92,7 +125,9 @@
     0
     60000
     0
-  ✗ command failed.
+  Your program generated 5 boards,
+  including 5/5 correct boards.
+  Grade: 5/5
   ****************************************
   Test 6: EnemyCartCharge
     Input board:
@@ -111,7 +146,35 @@
     0
     60000
     0
-  ✗ command failed.
+  Your program generated 15 boards,
+  including 14/15 correct boards.
+  Your program missed the following board:
+    .....Kx....
+    ...........
+    ...........
+    .*.......*.
+    .p.........
+    ...P.#.....
+    ...........
+    .*.......*.
+    ...........
+    ...........
+    .....k.....
+
+  Your program generated the following incorrect board:
+    .....K.....
+    ...........
+    ...........
+    .*.......*.
+    .p.........
+    ...P.#.....
+    ...........
+    .*.......*.
+    ...........
+    ...........
+    .....k.....
+
+  Grade: 13/15
   ****************************************
   Test 7: GolfCart
     Input board:
@@ -130,7 +193,35 @@
     0
     60000
     0
-  ✗ command failed.
+  Your program generated 3 boards,
+  including 2/3 correct boards.
+  Your program missed the following board:
+    ...........
+    ...........
+    ...........
+    .*.......*.
+    ...........
+    ...p.#.....
+    .......P...
+    .*.......*.
+    ...........
+    ...........
+    .X.......x.
+
+  Your program generated the following incorrect board:
+    .........x.
+    ...........
+    ...........
+    .*.......*.
+    ...........
+    ...p.#.....
+    .......P...
+    .*.......*.
+    ...........
+    ...........
+    .X.........
+
+  Grade: 1/3
   ****************************************
   Test 8: GorillaPush
     Input board:
@@ -149,7 +240,9 @@
     0
     60000
     0
-  ✗ command failed.
+  Your program generated 14 boards,
+  including 14/14 correct boards.
+  Grade: 14/14
   ****************************************
   Test 9: GorillaPushEnemyGorilla
     Input board:
@@ -168,7 +261,9 @@
     0
     60000
     0
-  ✗ command failed.
+  Your program generated 12 boards,
+  including 12/12 correct boards.
+  Grade: 12/12
   ****************************************
   Test 10: GorillaPushTake
     Input board:
@@ -187,7 +282,9 @@
     0
     60000
     0
-  ✗ command failed.
+  Your program generated 13 boards,
+  including 13/13 correct boards.
+  Grade: 13/13
   ****************************************
   Test 11: GrandEmpressKnightKill
     Input board:
@@ -206,7 +303,9 @@
     0
     60000
     0
-  ✗ command failed.
+  Your program generated 47 boards,
+  including 47/47 correct boards.
+  Grade: 47/47
   ****************************************
   Test 12: GrandEmpressPoisonKill
     Input board:
@@ -225,7 +324,9 @@
     0
     60000
     0
-  ✗ command failed.
+  Your program generated 51 boards,
+  including 51/51 correct boards.
+  Grade: 51/51
   ****************************************
   Test 13: JetPack1
     Input board:
@@ -244,7 +345,9 @@
     0
     60000
     0
-  ✗ command failed.
+  Your program generated 44 boards,
+  including 44/44 correct boards.
+  Grade: 44/44
   ****************************************
   Test 14: JetPack2
     Input board:
@@ -263,7 +366,9 @@
     0
     60000
     0
-  ✗ command failed.
+  Your program generated 19 boards,
+  including 19/19 correct boards.
+  Grade: 19/19
   ****************************************
   Test 15: JoeyCouldExplode
     Input board:
@@ -282,7 +387,34 @@
     0
     60000
     0
-  ✗ command failed.
+  Your program generated 37 boards,
+  including 37/39 correct boards.
+  Your program missed the following boards:
+    .....K.....
+    ..........G
+    ...BPS....P
+    .*.......*.
+    ...........
+    .....#.....
+    ...........
+    .*.......*.
+    ...........
+    ...........
+    .....k.....
+
+    .....K.....
+    .......J...
+    ...BPS...GP
+    .*......z*.
+    ...........
+    .....#.....
+    ...........
+    .*.......*.
+    ...........
+    ...........
+    .....k.....
+
+  Grade: 37/39
   ****************************************
   Test 16: KingWithJetpack
     Input board:
@@ -301,7 +433,9 @@
     0
     60000
     0
-  ✗ command failed.
+  Your program generated 19 boards,
+  including 19/19 correct boards.
+  Grade: 19/19
   ****************************************
   Test 17: PawnTransform
     Input board:
@@ -320,7 +454,9 @@
     0
     60000
     0
-  ✗ command failed.
+  Your program generated 7 boards,
+  including 7/7 correct boards.
+  Grade: 7/7
   ****************************************
   Test 18: Promotion1
     Input board:
@@ -339,7 +475,9 @@
     0
     60000
     0
-  ✗ command failed.
+  Your program generated 1 boards,
+  including 1/1 correct boards.
+  Grade: 1/1
   ****************************************
   Test 19: Promotion2
     Input board:
@@ -358,7 +496,35 @@
     0
     60000
     0
-  ✗ command failed.
+  Your program generated 18 boards,
+  including 17/18 correct boards.
+  Your program missed the following board:
+    ...X.......
+    ...........
+    ...........
+    .*.......*.
+    ...........
+    .....W.....
+    ......G....
+    .*.......*.
+    ...........
+    ..P........
+    ...........
+
+  Your program generated the following incorrect board:
+    ...X.......
+    ...........
+    ...........
+    .*.......*.
+    ...........
+    .....K.....
+    ......G....
+    .*.......*.
+    ...........
+    ..P........
+    ...........
+
+  Grade: 16/18
   ****************************************
   Test 20: Serpent
     Input board:
@@ -377,7 +543,9 @@
     0
     60000
     0
-  ✗ command failed.
+  Your program generated 5 boards,
+  including 5/5 correct boards.
+  Grade: 5/5
   ****************************************
   Test 21: SerpentAndOldWoman
     Input board:
@@ -396,5 +564,7 @@
     0
     60000
     0
-  ✗ command failed.
-A3 grade:  0/426
+  Your program generated 13 boards,
+  including 13/13 correct boards.
+  Grade: 13/13
+A3 grade:  416/426
